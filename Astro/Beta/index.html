@@ -858,6 +858,18 @@ build();load('sonne');
 /* ===== Teil 6: Update-Log, Einstellungen, einklappbare Panels, neues UI ===== */
 /* WICHTIG: Bei JEDER Änderung am Projekt oben einen neuen Eintrag in CHANGELOG ergänzen (Version, Datum, Uhrzeit, Änderungen). */
 const CHANGELOG=[
+{v:'1.8.4',d:'2026-11-30',t:'20:45',title:'Menübreite begrenzt, weiche Klap- und Blend-Animationen',items:[
+'Fehler behoben: Das Menü „Universum-Simulator“ wurde durch lange Button-Beschriftungen nach rechts gezogen – jetzt feste maximale Breite (320 px), Buttons brechen kompakt um und werden kleiner dargestellt',
+'Einklappen und Aufklappen der Fenster (Klick auf die Titelleiste) läuft jetzt als weiche Höhen-Animation statt hartem Verschwinden',
+'Oberfläche ein-/ausblenden (U) blendet die Panels und Werkzeugleiste jetzt sanft aus und ein',
+'Fenster passen sich nach Fenster-Größenänderung des Browsers korrekt an',
+'Update-Log und Einstellungen öffnen weiterhin mit sanftem Pop-Effekt']},
+{v:'1.8.3',d:'2026-11-30',t:'20:38',title:'Frei verschiebbare Fenster, offenes Menü, weiche Übergänge',items:[
+'Alle Fenster (Hauptmenü, Status, Log, Legende sowie Einstellungen und Update-Log) lassen sich jetzt per Drag an der Titelleiste frei verschieben; Positionen werden gespeichert, Doppelklick setzt zurück',
+'Hauptmenü übersichtlicher: alle Abschnitte sind gleichzeitig sichtbar, das Aufklapp-Akkordeon ist entfernt',
+'Sanfte Übergänge und Animationen: Fenster öffnen mit weichem Pop-Effekt, Buttons reagieren weich, Panel-Transparenz blendet',
+'Fehler behoben: Ein Klick auf eine Titelleiste nach dem Ziehen klappte das Panel unbeabsichtigt zu; gezogene Panels bleiben im sichtbaren Bereich und passen ihre Höhe an',
+'Tastatur-Kürzel und Simulation unverändert']},
 {v:'1.8.2',d:'2026-11-30',t:'20:17',title:'Geschwindigkeits-Schieberegler, kompaktes Menü',items:['Ab 8× laufen schnelle Monde automatisch auf analytischen Kepler-Bahnen (beim Zurückschalten wieder voll simuliert); dadurch werden hohe Geschwindigkeiten bis 500× im Sonnensystem wirklich erreicht, ohne Zeitlupe durch Io, Charon & Co.','Geschwindigkeit ist jetzt ein stufenloser Schieberegler von 1× bis 500× (logarithmisch) in der Werkzeugleiste; die Plus- und Minus-Buttons sind entfernt; die Tasten + und - verändern den Regler weiter','Das Hauptmenü war sehr lang, weil alle Abschnitte gleichzeitig offen waren: jetzt Akkordeon, es ist immer nur ein Abschnitt offen (Standard: Szenarien), Buttons sind kompakter','Bei sehr hohen Geschwindigkeiten schaltet die Simulation weiterhin automatisch in Zeitlupe, wenn die Rechenleistung nicht reicht (Anzeige im Status-Panel)']},
 {v:'1.8.1',d:'2026-11-30',t:'20:13',title:'Fehlerbehebung und Bereinigung',items:['Eingabe abgesichert: Mausrad-Zoom und Ziehen funktionieren auch, wenn ein unsichtbares Element über der Zeichenfläche liegt (Fallback auf Dokument-Ebene); leere Panel-Bereiche blockieren keine Maus mehr','Touch-Bedienung ergänzt: 1 Finger wie die Maus (auswählen, ziehen, erzeugen), 2 Finger zoomen','Doppelte Funktionen entfernt: Pause, Tempo, Zoom ±, Folgen und Hilfe gibt es nur noch in der Werkzeugleiste oben (nicht mehr im linken Menü); Versions-Badge ist nur noch Anzeige','Werkzeugleiste neu geordnet: Zeit (Pause, Tempo), Ansicht (Zoom ±, Folgen), Fenster (Einstellungen, Log, Hilfe, Vollbild, Ausblenden)','Leistung: Glas-Unschärfe der Panels ist jetzt standardmäßig aus (Einstellung Oberfläche, kostete viel Leistung); Panel-Höhe angepasst, damit sich Menü und Legende nicht überlappen','Einstellung Maßstabsleiste umbenannt in Skalenleiste unten anzeigen (nicht zu verwechseln mit Maßstab echt/sichtbar)']},
 {v:'1.8.0',d:'2026-11-30',t:'18:08',title:'Neues UI, Einstellungen, Update-Log',items:['Update-Log (dieses Fenster, Taste L) mit Version, Datum und Uhrzeit; wird bei jeder Änderung ergänzt','Einstellungen (Taste O): Grafik, Simulation, Oberfläche; werden im Browser gespeichert','Alle Panels (Hauptmenü, Status, Log, Legende) sind auf- und zuklappbar; auch die Menü-Abschnitte; Zustand wird gemerkt','Neue Werkzeugleiste oben (Pause, Tempo, Einstellungen, Log, Hilfe, Vollbild) und Taste U blendet die gesamte Oberfläche aus','Neues Design: Glas-Optik, Schalter, Akzentfarbe, Panel-Transparenz und UI-Größe einstellbar','Einstellbar: Bloom, Sternenhintergrund, Kamerawackeln, Beschriftungen, Maßstabsleiste, FPS, Effektqualität, Spurlänge, Zeitschritt-Genauigkeit, Rechenbudget, Auto-Zeitlupe, natürliche Sternalterung']},
@@ -997,4 +1009,129 @@ function updateMoonMode(){const hi=SP[1]>=8;if(hi===hiMode)return;hiMode=hi;
   RL=RL.filter(b=>b.rail);accel()}
 const _l8=load;load=function(n){hiMode=false;_l8(n);updateMoonMode()};
 setSpeedPos(0);build();ui();
+</script><script>
+/* ===== Teil 9 (v1.8.3): Frei verschiebbare Fenster, Menü ohne Akkordeon, sanfte UI-Übergänge ===== */
+(function(){
+/* --- Sanfte Übergänge / Animationen --- */
+const st=document.createElement('style');
+st.textContent=`
+.ph{cursor:grab;touch-action:none}
+.ph:active{cursor:grabbing}
+.p{transition:opacity .22s ease,transform .22s ease}
+.pw>.p{transform-origin:top center}
+button{transition:all .18s ease}
+.md{transition:opacity .2s ease}
+.md.show .mb{animation:pop .24s cubic-bezier(.2,.9,.3,1.15)}
+@keyframes pop{from{opacity:0;transform:scale(.94)}}
+#help.show{animation:pop .22s ease}
+h4{border-radius:6px;padding-left:6px;transition:background .15s,color .15s}
+h4:hover{background:rgba(120,150,255,.09)}
+.pw>.p,#help{scrollbar-width:thin}
+`;
+document.head.appendChild(st);
+
+/* --- Alle Menüabschnitte gleichzeitig sichtbar (Akkordeon entfernt) --- */
+enhance=function(){
+  [...bar.querySelectorAll('button')].forEach(b=>{const t=b.textContent;if(/^(\u23F8|\u25B6|Hilfe|Folgen)/.test(t)||/^[🔍][−+]$/.test(t))b.remove()});
+  if(slider&&slider.parentNode&&slider.parentNode.remove)slider.parentNode.remove();
+  bar.querySelectorAll('h4').forEach(h=>{h.classList.remove('acc','shut');h.onclick=null;h.style.cursor='default'});
+};
+
+/* --- Fenster per Drag an der Titelleiste verschieben --- */
+if(UI.pos===undefined)UI.pos={};
+function makeDraggable(win,handle,mode){
+  if(!win||!handle)return;let d=null;
+  handle.addEventListener('pointerdown',e=>{
+    if(e.target.closest('button,input,select,label.sw'))return;
+    if(e.button!==undefined&&e.button!==0&&e.pointerType==='mouse')return;
+    const r=win.getBoundingClientRect();
+    if(mode==='modal')win.style.position='absolute';
+    win.style.left=r.left+'px';win.style.top=r.top+'px';win.style.right='auto';win.style.bottom='auto';
+    d={dx:e.clientX-r.left,dy:e.clientY-r.top,id:e.pointerId,moved:false,sx:e.clientX,sy:e.clientY};
+    try{handle.setPointerCapture(e.pointerId)}catch(_){}
+    e.preventDefault();e.stopPropagation();
+  });
+  handle.addEventListener('pointermove',e=>{
+    if(!d||e.pointerId!==d.id)return;
+    if(Math.hypot(e.clientX-d.sx,e.clientY-d.sy)>4)d.moved=true;
+    let x=e.clientX-d.dx,y=e.clientY-d.dy;
+    const r=win.getBoundingClientRect();
+    x=Math.max(-r.width+90,Math.min(innerWidth-90,x));
+    y=Math.max(6,Math.min(innerHeight-46,y));
+    win.style.left=x+'px';win.style.top=y+'px';
+    if(win.id==='w-bar'){const p=win.querySelector('.p');if(p)p.style.maxHeight=Math.max(140,innerHeight-y-16)+'px'}
+  });
+  const up=e=>{if(!d||e.pointerId!==d.id)return;
+    if(d.moved){handle.dataset.dragged='1';
+      if(win.classList&&win.classList.contains('pw')){UI.pos[win.id.replace('w-','')]={l:win.style.left,t:win.style.top};saveUI()}}
+    d=null;};
+  handle.addEventListener('pointerup',up);handle.addEventListener('pointercancel',up);
+  handle.addEventListener('click',e=>{if(handle.dataset.dragged==='1'){e.preventDefault();e.stopImmediatePropagation();handle.dataset.dragged='0'}},true);
+}
+function initDrag(){
+  document.querySelectorAll('.pw').forEach(w=>{
+    makeDraggable(w,w.querySelector('.ph'),'panel');
+    const id=w.id.replace('w-',''),p=UI.pos[id];
+    if(p){w.style.left=p.l;w.style.top=p.t;w.style.right='auto';w.style.bottom='auto'}
+  });
+  document.querySelectorAll('.md').forEach(md=>{const mb=md.querySelector('.mb');if(mb)makeDraggable(mb,mb.querySelector('.mh'),'modal')});
+}
+/* --- Doppelklick auf Titelleiste = Position zurücksetzen --- */
+document.querySelectorAll('.pw .ph').forEach(h=>h.addEventListener('dblclick',()=>{
+  const w=h.parentElement,id=w.id.replace('w-','');delete UI.pos[id];saveUI();
+  w.style.left=w.style.top=w.style.right=w.style.bottom='';
+  const p=w.querySelector('.p');if(p)p.style.maxHeight='';
+}));
+build();ui();initDrag();
+$('help').insertAdjacentHTML('beforeend','<br><small>Fenster an der Titelleiste ziehen zum Verschieben (Doppelklick = zurücksetzen) · Einstellungen- und Update-Log-Fenster ebenfalls verschiebbar</small>');
+})();
+</script><script>
+/* ===== Teil 10 (v1.8.4): Menübreite begrenzt, weiche Klap-Animationen, sanftes Ein-/Ausblenden ===== */
+(function(){
+/* --- Styles: breite begrenzen, Buttons umbrechen, hartes display:none aufheben --- */
+const st=document.createElement('style');
+st.textContent=`
+#w-bar{width:min(320px,calc(100vw - 20px))}
+#w-bar #bar{overflow-x:hidden;overflow-wrap:anywhere}
+#w-bar #bar>div{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+#w-bar #bar button{font-size:.85em;padding:3px 8px;border-radius:8px;margin:0;flex:0 1 auto}
+#w-bar #bar>div>h4,#w-bar #bar h4{width:100%;margin:9px 0 3px}
+#w-bar #bar>div>div:not(.sw){width:100%}
+.pw>.p{display:block!important}   /* ersetzt .pw.closed>.p{display:none} → Animationen möglich */
+.pw{transition:opacity .25s ease,transform .25s ease}
+.hideui .pw{display:flex!important;opacity:0;pointer-events:none;transform:translateY(-8px)}
+.hideui #tb{display:flex!important;opacity:0;pointer-events:none;transition:opacity .25s ease}
+.hideui #tbr{display:block;animation:pop .3s ease}
+`;
+document.head.appendChild(st);
+
+/* --- Weiches Ein-/Aufklappen der Panels (Höhen-Animation) --- */
+function setPanelOpen(w,open,animate){
+  const p=w.querySelector('.p');if(!p)return;
+  w.classList.toggle('closed',!open);
+  UI.closed[w.id.replace('w-','')]=!open;saveUI();
+  if(!animate){p.style.maxHeight=open?'':'0px';p.style.opacity=open?'1':'0';return}
+  const from=open?0:p.scrollHeight,to=open?p.scrollHeight:0;
+  p.style.overflow='hidden';
+  const a=p.animate([
+    {maxHeight:from+'px',opacity:open?0:1,paddingTop:open?'0px':'9px',paddingBottom:open?'0px':'9px'},
+    {maxHeight:to+'px',opacity:open?1:0,paddingTop:open?'9px':'0px',paddingBottom:open?'9px':'0px'}
+  ],{duration:280,easing:'cubic-bezier(.4,0,.2,1)'});
+  a.onfinish=()=>{p.style.overflow='';p.style.maxHeight=open?'':'0px';p.style.opacity=''};
+}
+document.querySelectorAll('.pw').forEach(w=>{
+  const h=w.querySelector('.ph');if(!h)return;h.onclick=null;
+  const open=!w.classList.contains('closed');setPanelOpen(w,open,false);
+  h.addEventListener('click',()=>{if(h.dataset.dragged==='1')return;setPanelOpen(w,w.classList.contains('closed'))});
+});
+
+/* --- Fenster nach Inhalt wachsen lassen: sanfte Anpassung bei Größenänderung --- */
+let rsT=null;
+addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{
+  document.querySelectorAll('.pw:not(.closed)').forEach(w=>{const p=w.querySelector('.p');if(p&&p.style.maxHeight)p.style.maxHeight=''});
+},120)});
+
+/* --- Hilfe-Text ergänzen --- */
+$('help').insertAdjacentHTML('beforeend','<br><small>Panels lassen sich per Klick auf die Titelleiste weich ein-/aufklappen</small>');
+})();
 </script></body></html>
