@@ -110,11 +110,13 @@
     .card.buckshot { --accent: #ff9c78; }
     .card.warsim { --accent: #ffd166; }
     .card.astro { --accent: #b49cff; }
+    .card.flightsim { --accent: #75e0d0; }
     .art { position: absolute; z-index: -1; inset: 0 0 auto; height: 205px; mask-image: linear-gradient(#000 20%, transparent 100%); }
     .realm .art { background: radial-gradient(ellipse at 78% 44%, #7396d788 0 17%, transparent 38%), linear-gradient(135deg, #324b65, #202a3b 58%, #523f35); }
     .buckshot .art { background: radial-gradient(ellipse at 78% 44%, #e17e5480 0 18%, transparent 38%), linear-gradient(135deg, #49342f, #24232a 58%, #303445); }
     .warsim .art { background: radial-gradient(ellipse at 78% 44%, #d2aa4b70 0 18%, transparent 38%), linear-gradient(135deg, #42473a, #202a2b 58%, #504337); }
     .astro .art { background: radial-gradient(circle at 78% 38%, #8d75cfaa 0 9%, #5265b44d 21%, transparent 38%), radial-gradient(circle at 35% 20%, #ffffff33 0 1px, transparent 2px), linear-gradient(135deg, #252044, #17192c 58%, #29304d); }
+    .flightsim .art { background: radial-gradient(ellipse at 78% 38%, #75e0d055 0 12%, transparent 38%), linear-gradient(135deg, #214b59, #172b3b 58%, #29394b); }
     .art svg { position: absolute; right: 20px; top: 12px; width: 175px; height: 155px; filter: drop-shadow(0 18px 15px #0009); }
     .tag { align-self: flex-start; padding: 6px 10px; border: 1px solid color-mix(in srgb, var(--accent) 42%, transparent); border-radius: 999px; color: var(--accent); background: rgba(9,11,20,.78); backdrop-filter: blur(8px); font-size: 11px; font-weight: 800; }
     .card-copy { margin-top: auto; }
@@ -152,7 +154,7 @@
     <main>
       <div class="eyebrow">Spiel auswählen</div>
       <h1>Dein nächstes<br><span>Abenteuer</span> wartet.</h1>
-      <p class="intro">Errichte ein Königreich, überstehe das Duell, führe deine Armee oder erkunde neue Welten. Womit möchtest du anfangen?</p>
+      <p class="intro">Errichte ein Königreich, überstehe das Duell, führe deine Armee, fliege durch die Lüfte oder erkunde neue Welten. Womit möchtest du anfangen?</p>
 
       <section class="games" aria-label="Verfügbare Spiele">
         <a class="card realm" href="Build-Realm/">
@@ -173,9 +175,15 @@
           <div class="card-copy"><h2>WarSim</h2><p>Stelle deine Truppen zusammen, halte die Front und verteidige deine Basis gegen immer stärkere Wellen.</p><div class="card-foot"><span>Zur Front</span><span class="arrow" aria-hidden="true">↗</span></div></div>
         </a>
 
+        <a class="card flightsim" href="FlightSim/">
+          <div class="art" aria-hidden="true"><svg viewBox="0 0 180 150" fill="none"><path d="m91 24 12 45 45 24-4 9-48-13-3 35-13 8-4-43-42 15-7-8 39-30 4-42 11-10Z" fill="#a8d9dc" stroke="#d5ffff" stroke-width="3" stroke-linejoin="round"/><path d="M20 121h140M35 105h32M119 62l20-11" stroke="#75e0d0" stroke-width="2" stroke-linecap="round" opacity=".7"/><circle cx="139" cy="39" r="9" fill="#d9f9ff" opacity=".8"/></svg></div>
+          <span class="tag">Flugsimulation · Action</span>
+          <div class="card-copy"><h2>FlightSim</h2><p>Steig ins Cockpit, meistere die Steuerung und entdecke die Welt aus der Luft.</p><div class="card-foot"><span>Ab ins Cockpit</span><span class="arrow" aria-hidden="true">↗</span></div></div>
+        </a>
+
         <a class="card astro" href="Astro/">
           <div class="art" aria-hidden="true"><svg viewBox="0 0 180 150" fill="none"><ellipse cx="94" cy="78" rx="64" ry="22" transform="rotate(-18 94 78)" stroke="#aa9bf2" stroke-width="3"/><circle cx="94" cy="78" r="27" fill="#6e74bd" stroke="#d8d1ff" stroke-width="3"/><circle cx="94" cy="78" r="10" fill="#ffc978"/><circle cx="38" cy="104" r="7" fill="#9fbfff"/><circle cx="148" cy="42" r="5" fill="#e4d7ff"/><path d="M94 51V15M94 141v-36M67 78H31M157 78h-36" stroke="#8e80d8" stroke-opacity=".45" stroke-width="2"/></svg></div>
-          <span class="tag">Universum · Simulation</span>
+          <span class="tag">Beta · Universum · Simulation</span>
           <div class="card-copy"><h2>Astro</h2><p>Erschaffe Sterne und Planeten, ändere Gravitationen und beobachte dein eigenes Universum in Echtzeit.</p><div class="card-foot"><span>Ins Universum starten</span><span class="arrow" aria-hidden="true">↗</span></div></div>
         </a>
       </section>
