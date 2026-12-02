@@ -108,12 +108,46 @@ function trees(poly,n,hue){const a=Math.min(...poly.map(q=>q[0])),b=Math.max(...
  for(let i=0;i<n;i++){let x,z,k=0;do{x=a+R()*(b-a);z=c+R()*(d-c)}while(!inPoly(poly,x,z)&&k++<60);o.position.set(x,3.1,z);o.scale.setScalar(.7+R()*1.1);o.updateMatrix();tr.setMatrixAt(i,o.matrix);cl.setHSL(hue+R()*.06,.45,.17+R()*.13);tr.setColorAt(i,cl)}tr.frustumCulled=false;city.add(tr)}
 trees(P_CP,3500,.3);trees(P_PP,1200,.3);trees(P_INW,800,.3);trees(P_FM,800,.3);trees(P_LSP,600,.3);trees(P_GOV,300,.3);
 // ---- Gebäude-Shader (Fenster, Tag/Nacht) ----
-function bMat(){const m=new T.MeshLambertMaterial({color:0xffffff});m.onBeforeCompile=s=>{s.uniforms.ni=NI;s.uniforms.hcv=SKU.hc;
- s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aS;varying vec3 vL;varying vec3 vN;varying float vS;varying vec2 vI;').replace('#include <begin_vertex>','#include <begin_vertex>\nvec3 sc3=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vL=position*sc3;vN=normal;vS=aS;vI=instanceMatrix[3].xz;');
- s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;varying vec3 vN;varying float vS;varying vec2 vI;uniform float ni;uniform vec3 hcv;float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}').replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n'+
- '{float roof=step(.5,vN.y),gl=step(.5,vS)*step(vS,1.5);float c=abs(vN.x)>.5?vL.z:vL.x;vec2 cell=vS<.5?vec2(3.3,3.5):(gl>.5?vec2(2.1,4.):vec2(3.6,4.2));vec2 g=vec2(c/cell.x,vL.y/cell.y),f=fract(g),i=floor(g);'+
- 'float fx=vS<.5?.5:(gl>.5?.88:.55),fy=vS<.5?.55:(gl>.5?.8:.6);float wm=step((1.-fx)*.5,f.x)*step(f.x,1.-(1.-fx)*.5)*step((1.-fy)*.5,f.y)*step(f.y,1.-(1.-fy)*.5)*(1.-roof)*step(3.,vL.y);'+
- 'float lit=step(.5,hs(i+floor(vI*.37)))*ni*step(.3,hs(i.yx+vI));vec3 dw=mix(vec3(.1,.16,.24),hcv*.75+vec3(.05,.1,.15),gl>.5?.55:.3);diffuseColor.rgb=mix(diffuseColor.rgb,dw,wm*(1.-lit));diffuseColor.rgb*=.8+.2*smoothstep(0.,40.,vL.y)+roof*.15;totalEmissiveRadiance+=vec3(1.,.8,.45)*lit*wm*(gl>.5?.9:1.3);}')};return m}
+const FAC=`{
+float roof=step(.5,vN.y),side=1.-roof,gl=step(.5,vS)*step(vS,1.5),st=step(1.5,vS),fr=smoothstep(1400.,4500.,vD),dt_=1.-smoothstep(120.,700.,vD);
+float c=abs(vN.x)>.5?vL.z:vL.x;
+vec2 cell=vS<.5?vec2(3.3,3.5):(gl>.5?vec2(2.1,4.):vec2(3.6,4.2));
+vec2 g=vec2(c/cell.x,vL.y/cell.y),f=fract(g),i=floor(g);
+float fx=vS<.5?.5:(gl>.5?.88:.55),fy=vS<.5?.55:(gl>.5?.8:.6);
+vec2 q=abs(f-.5)*2.;
+float up=side*step(3.,vL.y);
+float inW=step(q.x,fx)*step(q.y,fy);
+float win=mix(inW,.55,fr)*up;
+float frm=step(q.x,fx+.14)*step(q.y,fy+.1)*up*(1.-inW);
+float h1=hs(i+floor(vI*.37));
+vec3 wall=diffuseColor.rgb;
+if(vS<.5){float by=fract(vL.y/.24),bx=fract((c+step(.5,fract(vL.y/.48))*.13)/.52);float br=min(step(by,.12)+step(bx,.05),1.)*dt_;wall*=1.-.28*br;wall*=.92+.16*hs(floor(vec2(c/.52,vL.y/.24)));}
+if(st>.5){float by=fract(vL.y/1.3),bx=fract((c+step(.5,fract(vL.y/2.6))*.9)/1.8);wall*=1.-.16*min(step(by,.04)+step(bx,.03),1.)*dt_;float bd=step(fract(vL.y/(cell.y*5.)),.07);wall*=1.+.14*bd;}
+if(gl>.5){wall*=.55;wall*=1.-.25*step(abs(f.x-.5)*2.,.07)*dt_;}
+wall*=.8+.2*smoothstep(0.,40.,vL.y);
+wall*=1.-.12*step(vL.y,.9)*side;
+wall*=.9+.2*hs(vec2(floor(c/1.3),floor(vL.y/7.)));
+wall*=1.-.25*side*step(vH-vL.y,.8);
+vec3 rf=mix(vec3(.28,.28,.3)*(.8+.4*hs(floor(vL.xz*.6))),wall,side);
+rf*=1.-.35*roof*step(.8,hs(floor(vL.xz/4.)));
+diffuseColor.rgb=rf;
+float lit=step(.5,h1)*ni*step(.3,hs(i.yx+vI));
+vec3 refl=mix(hcv*.85+vec3(.05,.08,.12),vec3(.3,.5,.78),clamp(vL.y/160.,0.,1.));
+float rk=gl>.5?.8:.3*(1.+.5*h1);
+vec3 dw=mix(vec3(.09,.13,.19),refl*(.75+.5*h1),rk);
+vec3 fcol=wall*(.55+.35*st)+vec3(.03);
+diffuseColor.rgb=mix(diffuseColor.rgb,fcol,frm);
+diffuseColor.rgb=mix(diffuseColor.rgb,dw,win*(1.-lit));
+vec3 warm=mix(vec3(1.,.76,.38),vec3(.72,.86,1.),step(.62,hs(i+7.)));
+totalEmissiveRadiance+=warm*lit*win*(gl>.5?.95:1.35);
+float shop=side*step(.9,vL.y)*step(vL.y,2.9)*step(abs(f.x-.5)*2.,.78);
+diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.1,.13,.18),shop*.8);
+totalEmissiveRadiance+=vec3(1.,.8,.5)*shop*ni*step(.35,h1)*.9;
+specularStrength=gl*win*.95+shop*.4;
+}`;
+function bMat(){const m=new T.MeshPhongMaterial({color:0xffffff,specular:0x8fa4bd,shininess:70});m.onBeforeCompile=s=>{s.uniforms.ni=NI;s.uniforms.hcv=SKU.hc;
+ s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float aS;varying vec3 vL;varying vec3 vN;varying float vS;varying vec2 vI;varying float vH;varying float vD;').replace('#include <begin_vertex>','#include <begin_vertex>\nvec3 sc3=vec3(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz),length(instanceMatrix[2].xyz));vL=position*sc3;vN=normal;vS=aS;vI=instanceMatrix[3].xz;vH=sc3.y;').replace('#include <project_vertex>','#include <project_vertex>\nvD=-mvPosition.z;');
+ s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vL;varying vec3 vN;varying float vS;varying vec2 vI;varying float vH;varying float vD;uniform float ni;uniform vec3 hcv;float hs(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}').replace('#include <specularmap_fragment>','#include <specularmap_fragment>\n'+FAC)};return m}
 // ---- Instanzen in Kacheln (Culling + Kollision) ----
 const tiles=new Map(),cc_=new T.Color(),LZ=[],box=new T.BoxGeometry(1,1,1).translate(0,.5,0);
 function inst(x,z,w,d,h,ang,y0,col,sty){const k=Math.floor(x/3000)*100+Math.floor(z/3000);let t=tiles.get(k);if(!t)tiles.set(k,t={a:[]});t.a.push([x,z,w,d,h,ang,y0,col,sty]);addBox(x,z,w/2,d/2,y0,y0+h,ang)}
@@ -442,7 +476,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.
  else{P.crashT+=dt;updDebris(dt);flash.intensity=Math.max(0,flash.intensity-dt*3);fireTick(dt)}
  updP(dt);updAudio();updBoats(dt);fxUpd(dt);water.material.uniforms.t.value=tNow;
  const a=A[AC];let focus=P.pos,gq=P.q;if(P.crashed&&debris.length){focus=debris[0].o.position}
- if(!P.crashed)flyCam(a,dt);
+ if(P.crashed&&debris.length)P.pos.lerp(debris[0].o.position,1-Math.exp(-3*dt));if(1)flyCam(a,dt);
  else{setFov(65);plane.root.visible=true;const ang=tNow*.25;const tp=focus.clone().add(V3(Math.cos(ang)*a.L*1.4,a.L*.5,Math.sin(ang)*a.L*1.4));cam.position.lerp(tp,1-Math.exp(-2*dt));const m=new T.Matrix4().lookAt(cam.position,focus,Yax),qq=new T.Quaternion().setFromRotationMatrix(m);cam.quaternion.slerp(qq,1-Math.exp(-4*dt))}
  if(P.crashed&&P.crashT<1.6){const sk=(1.6-P.crashT)*5;cam.position.x+=(R()-.5)*sk;cam.position.y+=(R()-.5)*sk}const gh=groundAt(cam.position.x,cam.position.z);if(cam.position.y<gh+3)cam.position.y=gh+3;
  sky.position.copy(cam.position);water.position.set(cam.position.x,0,cam.position.z);
