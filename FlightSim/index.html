@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Flight Simulator Beta</title><link rel="icon" href="data:,">
+<!DOCTYPE html><html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Flight Simulator Beta</title><link rel="icon" href="data:,">
 <style>html,body{margin:0;height:100%;overflow:hidden;background:#13284a;font-family:system-ui,sans-serif;color:#fff}canvas{display:block;touch-action:none}
 #hud{position:fixed;left:0;right:0;bottom:0;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));display:flex;gap:10px;justify-content:center;flex-wrap:wrap;font-variant-numeric:tabular-nums;pointer-events:none}
 #hud div{background:rgba(10,20,40,.58);padding:6px 12px;border-radius:10px;text-align:center;font-size:20px;min-width:62px}#hud small{display:block;font-size:10px;opacity:.7}
@@ -83,13 +83,97 @@ body:not(.started) #fps{top:10px;right:12px}
 #aircraftLoadTrack{height:8px;border-radius:8px;background:#ffffff20;overflow:hidden}
 #aircraftLoadBar{height:100%;width:32%;border-radius:inherit;background:linear-gradient(90deg,#ff9b43,#ffe0a6);animation:aircraftLoad 1.1s ease-in-out infinite alternate}
 @keyframes aircraftLoad{from{transform:translateX(-10%)}to{transform:translateX(225%)}}
+#dp{position:fixed;left:0;right:0;bottom:0;z-index:30;display:none;max-height:min(44vh,380px);overflow:auto;background:rgba(9,16,29,.92);backdrop-filter:blur(8px);border-top:1px solid #ffffff30;color:#e8eef7;font:12px system-ui;padding:6px 10px 10px}
+#dp.open{display:block}#dp.min #dpGrid,#dp.min #dpStats,#dp.min #dpEv{display:none}
+#dpHead{display:flex;flex-wrap:wrap;gap:8px;align-items:center;position:sticky;top:0;background:rgba(9,16,29,.97);padding:4px 0;z-index:2}
+#dpHead button,#dpHead select,#logCard button{font:inherit;padding:4px 9px;border-radius:7px;border:0;background:#2b3b55;color:#fff;cursor:pointer}
+#rpCtl{display:none;align-items:center;gap:6px;flex:1;min-width:260px}#dp.rp #rpCtl{display:flex}#rpSeek{flex:1;min-width:120px}
+#dpStats{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0}#dpStats div{background:#ffffff12;border-radius:8px;padding:4px 9px}#dpStats b{display:block;font-size:14px}
+#dpGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:8px}.ch{background:#ffffff0d;border-radius:8px;padding:4px 6px}.ch canvas{width:100%;height:105px;display:block}.ch.sq canvas{height:170px}.chh{font-weight:600;color:#c9d6e8;margin-bottom:2px}
+#dpEv{max-height:130px;overflow:auto;font-size:11px;line-height:1.55;margin-top:6px;columns:2 240px}#dpEv a{color:#7bd0ff;cursor:pointer}
+body.dp #hud{bottom:min(44vh,380px)}body.dp.dpmin #hud{bottom:44px}
+#logModal{position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;background:#000a;color:#e8eef7;font:13px system-ui}#logModal.open{display:flex}
+#logCard{width:min(900px,94vw);max-height:84vh;overflow:auto;background:#101d31;border:1px solid #ffffff2b;border-radius:16px;padding:18px}#logCard header{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-bottom:8px}#logCard h2{margin:0}
+#logCard table{width:100%;border-collapse:collapse}#logCard td,#logCard th{padding:6px 8px;text-align:left;border-bottom:1px solid #ffffff18}#logCard td button{margin:0 3px 3px 0}
+#dp{box-shadow:0 -16px 50px #0007;animation:panelRise .28s ease-out}
+#dpHead button,#logCard button{transition:transform .18s ease,background-color .18s ease,box-shadow .18s ease}
+#dpHead button:hover,#logCard button:hover{transform:translateY(-1px);background:#405777;box-shadow:0 4px 14px #0005}
+.ch{border:1px solid #ffffff12;transition:transform .2s ease,border-color .2s ease,background-color .2s ease;animation:cardRise .38s both}
+.ch:nth-child(2){animation-delay:.025s}.ch:nth-child(3){animation-delay:.05s}.ch:nth-child(4){animation-delay:.075s}.ch:nth-child(5){animation-delay:.1s}.ch:nth-child(6){animation-delay:.125s}
+.ch:hover{transform:translateY(-2px);border-color:#70c8ff55;background:#ffffff12}
+#logModal{backdrop-filter:blur(8px);animation:fadeIn .2s ease-out}
+#logCard{box-shadow:0 22px 70px #0009;animation:cardRise .26s ease-out}
+#logCard table{min-width:760px}
+#logCard header>span{color:#bdc9d9;font-size:12px}
+#logCard>p{color:#bdc9d9}
+#logMigrationNotice{padding:9px 11px;border:1px solid #70c8ff30;border-radius:9px;background:#70c8ff12;color:#cdeeff}
+#rpSeek{accent-color:#ffb347}
+#dpStats div{transition:transform .18s ease,background-color .18s ease}
+#dpStats div:hover{transform:translateY(-2px);background:#ffffff20}
+#aircraftChoices button:hover{transform:translateY(-3px);border-color:#ffbd6880}
+#aircraftChoices button:active,#startBtn:active{transform:scale(.985)}
+#startBtn{box-shadow:0 8px 26px #ffb34735;transition:transform .18s ease,box-shadow .2s ease,background-color .2s ease}
+#startBtn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #ffb34755}
+#startCard{animation:cardRise .55s cubic-bezier(.2,.8,.2,1) both}
+@keyframes panelRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@keyframes cardRise{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@media(max-width:700px){#dp{max-height:62vh}body.dp #hud{bottom:62vh}body.dp.dpmin #hud{bottom:44px}#dpHead{gap:5px}#dpHead b{flex-basis:100%}#rpCtl{min-width:100%;flex-wrap:wrap}#rpSeek{min-width:100%}#logCard{padding:13px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+:root{color-scheme:dark}
+html,body{background:#081426}
+button,input,select{outline:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffd38a;outline-offset:3px}
+#startScreen{background:
+ radial-gradient(circle at 72% 35%,rgba(99,157,211,.18),transparent 28%),
+ linear-gradient(110deg,rgba(4,10,20,.88),rgba(7,15,28,.48) 58%,rgba(4,10,19,.82))}
+#startCard{background:linear-gradient(145deg,rgba(13,27,47,.94),rgba(8,16,29,.86));border-color:rgba(255,255,255,.22);box-shadow:0 30px 100px rgba(0,0,0,.72),inset 0 1px 0 rgba(255,255,255,.06)}
+#startCard h1{background:linear-gradient(100deg,#fff 20%,#dbeaff 72%,#ffd38a);-webkit-background-clip:text;background-clip:text;color:transparent;text-wrap:balance}
+#aircraftChoices button{position:relative;overflow:hidden;isolation:isolate}
+#aircraftChoices button::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(135deg,transparent 55%,rgba(255,189,104,.12));opacity:0;transition:opacity .25s}
+#aircraftChoices button:hover::after,#aircraftChoices button.selected::after{opacity:1}
+#aircraftChoices button.selected{transform:translateY(-2px);box-shadow:0 12px 28px rgba(255,179,71,.12),0 0 0 1px #ffbd6840}
+#username,#flightOptions select,#leaderboardTools select{transition:border-color .18s,box-shadow .18s,background .18s}
+#username:focus,#flightOptions select:focus,#leaderboardTools select:focus{border-color:#ffbd68!important;box-shadow:0 0 0 3px rgba(255,179,71,.12)}
+#leaderboardBtn,#tutorialBtn,#logBtn2{transition:transform .18s,background .18s,box-shadow .18s}
+#leaderboardBtn:hover,#tutorialBtn:hover,#logBtn2:hover{transform:translateY(-1px);background:#ffffff20;box-shadow:0 7px 18px rgba(0,0,0,.18)}
+.dialogCard{border-color:rgba(255,255,255,.22);box-shadow:0 26px 90px rgba(0,0,0,.82),inset 0 1px 0 rgba(255,255,255,.05)}
+#pauseOverlay{position:fixed;inset:0;z-index:35;display:none;place-items:center;pointer-events:none;background:rgba(3,9,20,.38);backdrop-filter:blur(7px)}
+#pauseOverlay.open{display:grid}
+#pauseOverlay div{padding:16px 24px;border:1px solid rgba(255,255,255,.22);border-radius:14px;background:rgba(10,21,39,.9);box-shadow:0 18px 60px rgba(0,0,0,.55);font-size:24px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+#pauseOverlay small{display:block;margin-top:4px;color:#bdc9d9;font-size:11px;text-align:center;letter-spacing:.08em;text-transform:none}
+#menu{max-height:calc(100vh - 64px);overflow:auto;scrollbar-width:thin}
+#hud div{backdrop-filter:blur(12px);box-shadow:0 7px 22px rgba(0,0,0,.28)}
+#fps{box-shadow:0 5px 16px rgba(0,0,0,.22)}
+@media(max-width:700px){
+ #startScreen{place-items:start center;padding:12px}
+ #startCard{width:100%!important;max-height:calc(100dvh - 24px);overflow:auto;padding:20px!important;border-radius:18px}
+ #startCard h1{font-size:38px}
+ #startCard p{margin-bottom:12px}
+ #aircraftChoices{margin:12px 0}
+ #aircraftChoices button{min-height:118px}
+ #flightOptions{gap:8px}
+ #pilotRow{gap:8px}
+ #startBtn{margin-top:14px}
+ #scenePlane{display:none}
+ #hud{left:6px;right:6px;bottom:calc(6px + env(safe-area-inset-bottom,0px));gap:4px;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0}
+ #hud div{min-width:0;padding:5px 3px;border-radius:7px;font-size:13px}
+ #hud small{font-size:8px}
+ #menu{left:8px;max-width:calc(100vw - 16px);max-height:calc(100vh - 58px)}
+ #map{width:150px;height:150px;top:52px}
+ #nav{top:212px;width:150px}
+ #cam{display:none}
+ #warn{top:48px}
+ #nv{max-width:160px}
+}
 </style></head><body>
 <div id="menu"><b>Aircraft</b><select id="ac"><option value="a380">Airbus A380 (Emirates)</option><option value="b777">Boeing 777 (United)</option></select>
-<b>Departure</b><select id="st"><option value="rw">JFK Runway 31L</option><option value="lga">LaGuardia Runway 04</option><option value="air10">Airborne (10,000 m)</option><option value="air">Airborne (Harbor)</option></select><b>Camera</b><select id="cm"></select><b>Time of day</b><select id="tod"><option value="sunset">Sunset</option><option value="day">Day</option><option value="night">Night</option></select><button id="fb">Failures (H)</button><button id="rf">Refuel (T)</button><div id="syncStatus" role="status"></div><button id="go">Restart (Enter)</button>
+<b>Departure</b><select id="st"><option value="rw">JFK Runway 31L</option><option value="lga">LaGuardia Runway 04</option><option value="air10">Airborne (10,000 m)</option><option value="air">Airborne (Harbor)</option></select><b>Camera</b><select id="cm"></select><b>Time of day</b><select id="tod"><option value="sunset">Sunset</option><option value="day">Day</option><option value="night">Night</option></select><button id="fb">Failures (H)</button><button id="rf">Refuel (T)</button><button id="dpBtn">Flight data (Y)</button><button id="logBtn">Flight log / Replay</button><div id="syncStatus" role="status"></div><button id="go">Restart (Enter)</button>
 <div id="help">W/S pitch · A/D roll · Q/E rudder<br>Shift/Ctrl throttle · G landing gear · Z/X flaps<br>B brakes · Space airbrake · C / 1–7 camera · P performance · Esc pause · M sound<br>H failures · N map zoom · V north/heading up · T refuel on ground (stopped)<br>Free camera (7): I/K/J/L/U/O + drag<br>Parking brake releases above 12% throttle.<br>Takeoff: rotate at about 75 m/s. Landing: gear down, descent below 5 m/s.</div>
 <small>A380 model: Blend Swap #87811, CC BY-SA 3.0 (fan art, non-commercial). 777 model: user-provided. Map: hand-built approximation of New York.</small></div>
-<button id="mt">☰</button><select id="nv"></select><div id="msg"></div><canvas id="map" width="200" height="200"></canvas><div id="nav"></div><div id="warn"></div><div id="fm"></div><div id="cam"></div><div id="tc"></div>
+<button id="mt">☰</button><select id="nv"></select><div id="msg"></div><canvas id="map" width="200" height="200"></canvas><div id="nav"></div><div id="warn"></div><div id="fm"></div><div id="cam"></div><div id="tc"></div><div id="dp"><div id="dpHead"><b id="dpTitle">Flight data · live</b><div id="rpCtl"><button id="rpPlay">⏸</button><select id="rpSpd"><option value=".25">0.25×</option><option value=".5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option><option value="8">8×</option></select><input type="range" id="rpSeek" min="0" max="1000" value="0"><span id="rpTime">0:00 / 0:00</span><button id="rpExit">Exit replay</button></div><button id="dpLog">Flight log</button><button id="dpMin">▾</button><button id="dpX">✕</button></div><div id="dpStats"></div><div id="dpGrid"></div><div id="dpEv"></div></div><div id="logModal"><div id="logCard"></div></div>
 <div id="fps">FPS --</div><div id="perf"><strong>Performance · P to close</strong><div id="perfRows"></div></div>
+<div id="pauseOverlay" aria-live="polite"><div>Paused<small>Esc to continue</small></div></div>
 <section id="startScreen">
  <svg id="scenePlane" viewBox="0 0 240 80" aria-hidden="true"><path d="M7 39 103 34 117 7h12l-3 27 48-3 30-17 8 2-16 18 28 4v7l-29 4 17 18-8 2-30-16-48-3 3 28h-12l-14-28L7 44z"/></svg>
  <div id="startCard">
@@ -106,7 +190,7 @@ body:not(.started) #fps{top:10px;right:12px}
   </div>
   <div id="pilotRow"><label>PILOT USERNAME<input id="username" maxlength="18" autocomplete="nickname" placeholder="Choose a username" aria-describedby="profileStatus"></label><button id="leaderboardBtn" type="button">View leaderboard</button></div>
   <div id="profileStatus" role="status">Your username and flight statistics are public on the leaderboard.</div>
-  <button id="tutorialBtn" type="button">How to fly</button>
+  <button id="tutorialBtn" type="button">How to fly</button> <button id="logBtn2" type="button" style="font:inherit;padding:8px 14px;border-radius:10px;border:1px solid #ffffff40;background:#ffffff14;color:#fff;cursor:pointer">Flight log &amp; replays</button>
   <button id="startBtn">Start flight</button>
   <div id="loadingBox"><p id="loadText">Preparing aircraft and scenery…</p><div id="loadTrack"><div id="loadBar"></div></div><span id="loadPct">0%</span></div>
  </div>
@@ -387,9 +471,12 @@ function buildPlane(key){const M=D[key],root=new T.Group(),an={rud:[],elev:[],fl
   skinSides.forEach(([m,side])=>m.side=side);
    EN.forEach(e=>[-1,1].forEach(sd=>{const g=new T.Group(),x=e[0]*sd,y=e[1],ring=new T.Mesh(new T.TorusGeometry(ER,.17,8,28),sil),cone=new T.Mesh(new T.ConeGeometry(ER*.45,ER*1.2,16).rotateX(Math.PI/2),drk),py=new T.Mesh(new T.BoxGeometry(.55,1.1,(e[3]-e[2])*.55),sil);
     ring.position.set(x,y,e[2]+.1);cone.position.set(x,y,e[3]+ER*.5);py.position.set(x,y+ER-.1,(e[2]+e[3])/2);g.add(ring,cone,py);root.add(g);g.userData.r='detail';pieces.push(g)}));
-   const WN=key=='a380'?{cy:6.6,rx:3.55,ry:4.2,rows:[[5.7,-27,31],[8.6,-23,24]]}:{cy:7.1,rx:3.1,ry:3.2,rows:[[7.5,-24,28]]},wl=[];
-   WN.rows.forEach(r=>{const dy=r[0]-WN.cy,x=WN.rx*Math.sqrt(Math.max(0,1-(dy/WN.ry)**2))-.02;for(let z=r[1];z<=r[2];z+=1.85)wl.push([x,r[0],z],[-x,r[0],z])});
-   const wm=new T.MeshBasicMaterial({color:0x10161e}),wi=new T.InstancedMesh(new T.BoxGeometry(.2,.5,.9),wm,wl.length),o_=new T.Object3D();wl.forEach((p,i)=>{o_.position.set(...p);o_.updateMatrix();wi.setMatrixAt(i,o_.matrix)});wi.frustumCulled=false;root.add(wi);ex.push(wi);
+   const fus=pieces.filter(g=>g.userData.r=='body'),WR=key=='a380'?[[5.9,-27,31,.64,[-26,-12,3,17,28]],[8.9,-22,22,.64,[-22,-8,7,19]]]:[[7.4,-24,28,.64,[-23,-10,6,20,27]]],wl=[],wq_=new T.Quaternion(),ex1=V3(1,0,0);
+   skin.forEach(g=>g.traverse(o=>{if(o.isMesh)o.material.side=T.DoubleSide}));root.updateMatrixWorld(true);
+   WR.forEach(r=>{for(let z=r[1];z<=r[2];z+=r[3]){if(r[4].some(d=>Math.abs(z-d)<1.5))continue;for(const sg of [-1,1]){ray.set(V3(sg*14,r[0],z),V3(-sg,0,0));const hit=ray.intersectObjects(fus,true)[0];if(!hit||!hit.face)continue;const nr=hit.face.normal.clone().transformDirection(hit.object.matrixWorld);if(nr.x*sg<0)nr.negate();if(nr.x*sg>.82&&Math.abs(hit.point.x)>2.2&&Math.abs(hit.point.x)<5.2)wl.push([hit.point.x-sg*.01,hit.point.y,hit.point.z,nr.x,nr.y,nr.z])}}});
+   skinSides.forEach(([m,side])=>m.side=side);
+   const wm=new T.MeshBasicMaterial({color:0x10161e}),wf=new T.MeshPhongMaterial({color:0xc9cdd3,shininess:30}),wi=new T.InstancedMesh(new T.BoxGeometry(.05,.36,.25),wm,wl.length),wr=new T.InstancedMesh(new T.BoxGeometry(.04,.44,.33),wf,wl.length),o_=new T.Object3D();
+   wl.forEach((p,i)=>{o_.position.set(p[0],p[1],p[2]);o_.quaternion.setFromUnitVectors(ex1,V3(p[3],p[4],p[5]).normalize());o_.updateMatrix();wi.setMatrixAt(i,o_.matrix);o_.position.set(p[0]-p[3]*.012,p[1]-p[4]*.012,p[2]-p[5]*.012);o_.updateMatrix();wr.setMatrixAt(i,o_.matrix)});wi.frustumCulled=wr.frustumCulled=false;root.add(wi,wr);ex.push(wi,wr);
    const sl=new T.SpotLight(0xfff0d0,0,1200,.45,.6,1),tg=new T.Object3D();sl.position.set(0,3,M.hull[0][2]+2);tg.position.set(0,0,-300);root.add(sl,tg);sl.target=tg;ex.push(sl);
    const lt=(c,p)=>{const m=new T.Mesh(new T.SphereGeometry(.8,8,6),new T.MeshBasicMaterial({color:c}));m.position.set(p[0],p[1],p[2]);root.add(m);return m},h=M.hull;
   const nl=[lt(0xff2020,h[4]),lt(0x20ff40,h[2]),lt(0xffffff,[0,h[1][1]-1,h[1][2]*.9])];
@@ -422,9 +509,9 @@ function defaultPlayer(){return{username:localStorage.getItem(usernameKey)||'Pil
 function readStatsQueue(){try{const q=JSON.parse(localStorage.getItem(statsQueueKey)||'{}');return Object.fromEntries(statFields.map(k=>[k,Math.max(0,Number(q[k])||0)]))}catch(error){console.error('Could not read queued flight statistics',error);setProfileStatus('Saved statistics could not be read from this browser.',true);return Object.fromEntries(statFields.map(k=>[k,0]))}}
 function writeStatsQueue(q){try{localStorage.setItem(statsQueueKey,JSON.stringify(q))}catch(error){console.error('Could not save queued flight statistics',error);setProfileStatus('Browser storage is unavailable; flight statistics may not sync.',true)}}
 async function ensurePlayer(ref){const result=await ref.transaction(current=>({...defaultPlayer(),...(current||{}),username:localStorage.getItem(usernameKey)||'Pilot',updatedAt:Date.now()}));if(!result.committed)throw new Error('Could not initialize player record');return result.snapshot}
-async function flushStatsQueue(ref=null,force=false){if(statsSync)return statsSync;if(!force&&Date.now()-lastStatsSync<15000)return true;lastStatsSync=Date.now();statsSync=(async()=>{try{ref=ref||await getPlayerRef();await ensurePlayer(ref);const pending=readStatsQueue();if(!statFields.some(k=>pending[k]>0))return true;const result=await ref.transaction(current=>{const next={...defaultPlayer(),...(current||{}),username:localStorage.getItem(usernameKey)||'Pilot'};statFields.forEach(k=>{next[k]=(Number(next[k])||0)+pending[k]});next.updatedAt=Date.now();return next});if(!result.committed)throw new Error('Statistics transaction was not committed');const remaining=readStatsQueue();statFields.forEach(k=>{remaining[k]=Math.max(0,remaining[k]-pending[k])});writeStatsQueue(remaining);setSyncStatus('Leaderboard synced',false);setProfileStatus('Signed in anonymously · statistics synced');return true}catch(error){console.error('Leaderboard sync failed',error);setSyncStatus('Leaderboard sync failed: '+(error.message||'connection error'),true);setProfileStatus('Saved on this device; leaderboard sync is unavailable.',true);return false}finally{statsSync=null}})();return statsSync}
+async function flushStatsQueue(ref=null,force=false){if(statsSync)return statsSync;if(!force&&Date.now()-lastStatsSync<15000)return true;lastStatsSync=Date.now();statsSync=(async()=>{try{ref=ref||await getPlayerRef();await ensurePlayer(ref);const pending=readStatsQueue();if(!statFields.some(k=>pending[k]>0))return true;const result=await ref.transaction(current=>{const next={...defaultPlayer(),...(current||{}),username:localStorage.getItem(usernameKey)||'Pilot'};statFields.forEach(k=>{next[k]=(Number(next[k])||0)+pending[k]});next.updatedAt=Date.now();return next});if(!result.committed)throw new Error('Statistics transaction was not committed');const remaining=readStatsQueue();statFields.forEach(k=>{remaining[k]=Math.max(0,remaining[k]-pending[k])});writeStatsQueue(remaining);setSyncStatus('Leaderboard synced',false);setProfileStatus('Signed in anonymously · statistics synced');return true}catch(error){console.error('Leaderboard sync failed',error);setSyncStatus('Leaderboard offline · statistics will be queued',true);setProfileStatus('Saved on this device; leaderboard sync is unavailable.',true);return false}finally{statsSync=null}})();return statsSync}
 function queueStat(field,amount){if(!statFields.includes(field)||!Number.isFinite(amount)||amount<=0)return;const q=readStatsQueue();q[field]+=amount;writeStatsQueue(q);if(Date.now()-lastStatsSync>=15000)void flushStatsQueue()}
-async function syncPlayerProfile(){try{const ref=await getPlayerRef();const ok=await flushStatsQueue(ref,true);if(ok)setProfileStatus('Signed in anonymously · leaderboard ready')}catch(error){console.error('Firebase profile setup failed',error);setProfileStatus('Saved on this device; leaderboard connection failed: '+(error.message||'unknown error'),true);setSyncStatus('Offline · statistics will be queued',true)}}
+async function syncPlayerProfile(){try{const ref=await getPlayerRef();const ok=await flushStatsQueue(ref,true);if(ok)setProfileStatus('Signed in anonymously · leaderboard ready')}catch(error){console.error('Firebase profile setup failed',error);setProfileStatus('Saved on this device; leaderboard connection is unavailable.',true);setSyncStatus('Offline · statistics will be queued',true)}}
 function validUsername(value){return /^[A-Za-z0-9][A-Za-z0-9 _.-]{2,17}$/.test(value)}
 function sampleFlightStats(dt){if(!started||paused||!P||P.crashed)return;flightSecondsBuffer+=dt;distanceBuffer+=P.vel.length()*dt;if(flightSecondsBuffer>=1){const n=Math.floor(flightSecondsBuffer);flightSecondsBuffer-=n;queueStat('flightSeconds',n)}if(distanceBuffer>=250){const n=Math.floor(distanceBuffer);distanceBuffer-=n;queueStat('distanceMeters',n)}}
 function commitFlightStats(){if(flightSecondsBuffer>=1){const n=Math.floor(flightSecondsBuffer);queueStat('flightSeconds',n)}if(distanceBuffer>=1){queueStat('distanceMeters',Math.floor(distanceBuffer))}flightSecondsBuffer=distanceBuffer=0;return flushStatsQueue(null,true)}
@@ -432,11 +519,13 @@ function formatFlightTime(seconds){const minutes=Math.floor((Number(seconds)||0)
 function renderLeaderboard(snapshot){const data=snapshot.val()||{},sortBy=el('leaderboardSort').value,field=sortBy==='overall'?'flightSeconds':sortBy,rows=Object.entries(data).map(([uid,p])=>({uid,...p})).filter(p=>p&&typeof p.username==='string').sort((a,b)=>(Number(b[field])||0)-(Number(a[field])||0)||a.username.localeCompare(b.username)).slice(0,100),container=el('leaderboardContent');container.replaceChildren();if(!rows.length){container.textContent='No players yet. Be the first to fly!';el('leaderboardStatus').textContent='0 pilots';return}
  const table=document.createElement('table'),thead=document.createElement('thead'),tr=document.createElement('tr');['Rank','Pilot','Flights','Flight time','Crashes','Landings','Distance'].forEach((label,i)=>{const th=document.createElement('th');th.textContent=label;if(i>1)th.className='num';tr.appendChild(th)});thead.appendChild(tr);table.appendChild(thead);const tbody=document.createElement('tbody');
  rows.forEach((p,i)=>{const row=document.createElement('tr'),values=[String(i+1),p.username,String(Number(p.flights)||0),formatFlightTime(p.flightSeconds),String(Number(p.crashes)||0),String(Number(p.safeLandings)||0),((Number(p.distanceMeters)||0)/1000).toFixed(1)+' km'];values.forEach((value,j)=>{const td=document.createElement('td');td.textContent=value;if(j>1)td.className='num';row.appendChild(td)});tbody.appendChild(row)});table.appendChild(tbody);table.id='leaderboardTable';container.appendChild(table);el('leaderboardStatus').textContent=rows.length+' pilot'+(rows.length===1?'':'s')+' · ranked by '+(sortBy==='overall'?'overall flight time':sortBy==='flightSeconds'?'flight time':sortBy==='crashes'?'crashes':sortBy==='safeLandings'?'safe landings':'flights')}
-async function loadLeaderboard(){el('leaderboardStatus').textContent='Loading leaderboard…';try{const db=getFirebase(),snapshot=await db.ref('/FlightSim/players').once('value');renderLeaderboard(snapshot);if(localStorage.getItem(usernameKey))void syncPlayerProfile()}catch(error){console.error('Could not load leaderboard',error);el('leaderboardStatus').textContent='Leaderboard unavailable: '+(error.message||'connection error')}}
+async function loadLeaderboard(){el('leaderboardStatus').textContent='Loading leaderboard…';try{const db=getFirebase(),snapshot=await db.ref('/FlightSim/players').once('value');renderLeaderboard(snapshot);if(localStorage.getItem(usernameKey))void syncPlayerProfile()}catch(error){console.error('Could not load leaderboard',error);el('leaderboardStatus').textContent='Leaderboard is currently offline.'}}
 el('leaderboardBtn').onclick=()=>{el('leaderboardModal').classList.add('open');void loadLeaderboard()};
 el('leaderboardClose').onclick=()=>el('leaderboardModal').classList.remove('open');
 el('leaderboardRefresh').onclick=()=>void loadLeaderboard();
 el('leaderboardSort').onchange=()=>void loadLeaderboard();
+el('leaderboardModal').addEventListener('pointerdown',e=>{if(e.target===el('leaderboardModal'))el('leaderboardModal').classList.remove('open')});
+el('tutorialModal').addEventListener('pointerdown',e=>{if(e.target===el('tutorialModal')&&!pendingTutorialStart)el('tutorialModal').classList.remove('open')});
 const CAMS=['Chase','Cockpit','Tower','Wing','Orbit','Top-down','Free'],joy={x:0,y:0},orb={y:.6,p:.25,d:1.7};let paused=false,TOWER=null,camT=0,freeS=80,muted=false;const fe=new T.Euler(0,0,0,'YXZ');
 CAMS.forEach((n,i)=>el('cm').add(new Option((i+1)+' · '+n,i)));
 function setCam(i){camMode=i;if(i==6)fe.setFromQuaternion(cam.quaternion,'YXZ');el('cm').value=i;const c=el('cam');c.textContent='Camera: '+CAMS[i]+(i==4?' (drag · scroll)':i==6?' (I/K/J/L/U/O · drag · scroll)':'');c.style.opacity=1;clearTimeout(camT);camT=setTimeout(()=>c.style.opacity=0,2200)}
@@ -479,8 +568,8 @@ function restartFlight(){if(started){void commitFlightStats().then(()=>{queueSta
 function beginFlight(){pendingTutorialStart=false;localStorage.setItem(tutorialKey,'1');el('tutorialModal').classList.remove('open');started=true;document.body.classList.add('started');startScreen.style.display='none';reset();setCam(camMode);queueStat('flights',1)}
 el('tutorialContinue').onclick=()=>{el('tutorialModal').classList.remove('open');if(pendingTutorialStart)beginFlight()};
 const startScreen=el('startScreen'),aircraftCards=[...document.querySelectorAll('[data-aircraft]')];
-let aircraftSwitching=false;
-async function switchAircraft(key){if(aircraftSwitching||key===AC)return;aircraftSwitching=true;
+let aircraftSwitching=false,replaySwitching=false;
+async function switchAircraft(key){if(aircraftSwitching||replaySwitching||key===AC)return;aircraftSwitching=true;
  el('aircraftLoadTitle').textContent='Preparing '+(key==='a380'?'Airbus A380':'Boeing 777');el('aircraftLoadMessage').textContent='Building the aircraft model…';el('aircraftLoading').classList.add('open');
  aircraftCards.forEach(card=>{card.disabled=true;card.classList.toggle('selected',card.dataset.aircraft===key)});startScreen.classList.toggle('preview-777',key==='b777');
  try{await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
@@ -498,9 +587,9 @@ el('startBtn').onclick=async()=>{if(startScreen.classList.contains('loading'))re
  const t0=performance.now();while(!worldLoaded||performance.now()-t0<700){const elapsed=performance.now()-t0,pct=worldLoaded?Math.min(96,20+Math.round(elapsed/700*72)):Math.min(88,Math.round(88*(1-Math.exp(-elapsed/1800))));el('loadBar').style.width=pct+'%';el('loadPct').textContent=pct+'%';await new Promise(r=>setTimeout(r,80))}
  if(worldLoadError)el('loadText').textContent='Scenery could not fully load. Continuing with available world…';el('loadBar').style.width='100%';el('loadPct').textContent='100%';await new Promise(r=>setTimeout(r,250));startScreen.style.display='none';
  if(localStorage.getItem(tutorialKey)!=='1'){pendingTutorialStart=true;el('tutorialContinue').textContent='Got it — start flying';el('tutorialModal').classList.add('open');return}beginFlight()};
-addEventListener('keydown',e=>{if(e.code=='Escape'&&!e.repeat){if(el('leaderboardModal').classList.contains('open')){el('leaderboardModal').classList.remove('open');return}if(el('tutorialModal').classList.contains('open')&&!pendingTutorialStart){el('tutorialModal').classList.remove('open');return}if(started)paused=!paused}
+addEventListener('keydown',e=>{if(e.code=='Escape'&&!e.repeat){if(el('leaderboardModal').classList.contains('open')){el('leaderboardModal').classList.remove('open');return}if(el('tutorialModal').classList.contains('open')&&!pendingTutorialStart){el('tutorialModal').classList.remove('open');return}if(started&&!el('logModal').classList.contains('open'))paused=!paused}
  if(['SELECT','INPUT','TEXTAREA'].includes(e.target.tagName)||e.target.isContentEditable)return;keys[e.code]=1;if(!e.repeat){if(e.code=='KeyP'){showPerf=!showPerf;el('perf').classList.toggle('open',showPerf)}if(!started)return;el('help').style.opacity=.25;
- if(e.code=='KeyC')setCam((camMode+1)%CAMS.length);if(/^Digit[1-7]$/.test(e.code))setCam(+e.code[5]-1);if(e.code=='KeyM')muted=!muted;if(e.code=='KeyH')el('fm').classList.toggle('open');if(e.code=='KeyN')mapR=(mapR+1)%4;if(e.code=='KeyV')mapN=!mapN;if(e.code=='Enter')restartFlight();if(e.code=='KeyT')refuel();if(e.code=='KeyG'&&P&&!P.crashed&&!FL.gear){P.gearT=P.gearT>.5?0:1;sfx('gear')}
+ if(e.code=='KeyC')setCam((camMode+1)%CAMS.length);if(/^Digit[1-7]$/.test(e.code))setCam(+e.code[5]-1);if(e.code=='KeyM')muted=!muted;if(e.code=='KeyY')dpSet(!el('dp').classList.contains('open'));if(e.code=='KeyH')el('fm').classList.toggle('open');if(e.code=='KeyN')mapR=(mapR+1)%4;if(e.code=='KeyV')mapN=!mapN;if(e.code=='Enter'){if(RP.on)rpExit();else restartFlight()}if(e.code=='KeyT')refuel();if(e.code=='KeyG'&&P&&!P.crashed&&!FL.gear){P.gearT=P.gearT>.5?0:1;sfx('gear')}
  if(e.code=='KeyZ'&&P&&!FL.flap)P.flapsT=Math.max(0,P.flapsT-1/3);if(e.code=='KeyX'&&P&&!FL.flap)P.flapsT=Math.min(1,P.flapsT+1/3)}
  if(/Arrow|Space/.test(e.code)||e.ctrlKey)e.preventDefault()});addEventListener('keyup',e=>keys[e.code]=0);
 addEventListener('resize',()=>{ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();pmat.uniforms.sc.value=innerHeight/(2*Math.tan(cam.fov*Math.PI/360))});pmat.uniforms.sc.value=innerHeight/(2*Math.tan(cam.fov*Math.PI/360));
@@ -608,6 +697,7 @@ function fxUpd(dt){const nr=CL_(cam.position.y*.03,1.5,50);if(Math.abs(cam.near-
  const sp=cam.position.clone().addScaledVector(sd,5000).project(cam),f=V3(0,0,-1).applyQuaternion(cam.quaternion).dot(sd);
  gl.style.opacity=sp.z<1&&f>0&&sd.y>-.05?Math.min(1,Math.pow(f,6)*1.2)*(1-NI.value*.8)*.8:0;gl.style.left=(sp.x*.5+.5)*innerWidth+'px';gl.style.top=(-sp.y*.5+.5)*innerHeight+'px'}
 function reset(){const key=el('ac').value,st=el('st').value;AC=key;FL=newFL();buildFM();
+ paused=false;el('pauseOverlay').classList.remove('open');
  if(plane)scene.remove(plane.root);debris.forEach(d=>scene.remove(d.o));debris=[];if(scorch){scene.remove(scorch);scorch=null}pAge.fill(9);flash.intensity=0;msgEl.innerHTML='';hitBld=false;
  plane=buildPlane(key);scene.add(plane.root);TOWER=V3(...TOWER0);
  P={pos:V3(),vel:V3(),q:new T.Quaternion(),w:V3(),thr:0,thrA:0,fuel:100,gear:0,gearT:0,flaps:0,flapsT:0,brake:0,air:0,elev:0,ail:0,rud:0,crashed:false,onG:false,nz:1,crashT:0,fireT:0,spin:0,airborneSeconds:0};
@@ -618,6 +708,104 @@ function reset(){const key=el('ac').value,st=el('st').value;AC=key;FL=newFL();bu
   P.q.setFromAxisAngle(Yax,-hd);P.park=1;P.brake=1}
  cam.position.copy(P.pos).add(V3(0,30,100))}
 // ---------- Physik ----------
+// ===================== Flight recorder · replay · analytics =====================
+const FIELDS=['t','x','y','z','qx','qy','qz','qw','vx','vy','vz','throttle','thrust','elevator','aileron','rudder','gear','flaps','brake','airbrake','fuel','g','on_ground','aoa_deg','sideslip_deg','pitch_deg','roll_deg','heading_deg','speed_kmh','agl_m','vs_ms','engine_factor','mach'],FN=FIELDS.length;
+const REC={on:false,f:[],ev:[],t:0,acc:0,id:0,meta:null,saveT:0,dist:0,res:'',why:'',prev:null,lp:null,mx:{alt:0,spd:0,g:-9,ng:9}},RP={on:false,rec:null,F:null,n:0,t:0,spd:1,play:true,fin:false};
+let dbp=null,dpT=0,dpS=0,dpDrag=false;const DPR=Math.min(2,window.devicePixelRatio||1),mmss=t=>{t=Math.max(0,t|0);return(t/60|0)+':'+String(t%60).padStart(2,'0')};
+// ---- lokale Speicherung (IndexedDB) ----
+function dbOpen(){return dbp||(dbp=new Promise((res,rej)=>{if(!window.indexedDB)return rej(new Error('IndexedDB unavailable'));const r=indexedDB.open('nyc-sim-flights',1);r.onupgradeneeded=()=>{const d=r.result;d.createObjectStore('m',{keyPath:'id'});d.createObjectStore('d',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}))}
+const dbRun=(st,mode,fn)=>dbOpen().then(d=>new Promise((res,rej)=>{const t=d.transaction(st,mode),rq=fn(t);t.oncomplete=()=>res(rq&&rq.result);t.onerror=t.onabort=()=>rej(t.error)}));
+const dbPutRec=r=>dbRun(['m','d'],'readwrite',t=>{const{frames,ev,...m}=r;t.objectStore('m').put(m);return t.objectStore('d').put({id:r.id,frames,ev})});
+const dbList=()=>dbRun('m','readonly',t=>t.objectStore('m').getAll());
+const dbGetFull=id=>dbRun(['m','d'],'readonly',t=>{const a=t.objectStore('m').get(id),b=t.objectStore('d').get(id);return{get result(){return a.result&&b.result?{...a.result,...b.result}:null}}});
+const dbDel=id=>dbRun(['m','d'],'readwrite',t=>{t.objectStore('m').delete(id);return t.objectStore('d').delete(id)});
+function escHtml(value){return String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function migrateLegacyFlights(){let raw;try{raw=localStorage.getItem('nycFlightReplayV1')}catch(error){return{count:0,error:'Could not access older local flights: '+error.message}}if(!raw)return{count:0,error:''};try{const old=JSON.parse(raw);if(!Array.isArray(old))throw new Error('Older flight history has an invalid format');const existing=new Set((await dbList()).map(m=>Number(m.id)));let count=0;for(let fi=0;fi<old.length;fi++){const flight=old[fi];if(!flight||!Array.isArray(flight.samples))continue;const samples=flight.samples.filter(s=>Array.isArray(s)&&s.length>=22&&s.every(Number.isFinite));if(samples.length<2)continue;let id=Date.parse(flight.date);if(!Number.isFinite(id))id=Date.now()+fi;while(existing.has(id))id++;existing.add(id);const frames=new Float32Array(samples.length*FN);let dist=0;for(let i=0;i<samples.length;i++){const s=samples[i],o=i*FN,q=new T.Quaternion(s[4],s[5],s[6],s[7]).normalize(),speed=Math.hypot(s[8],s[9],s[10]),alt=Math.max(0,s[2]),sound=340.3*Math.sqrt((288.15-6.5*Math.min(alt,11000)/1000)/288.15),e=new T.Euler().setFromQuaternion(q,'YXZ'),heading=(((-e.y*180/Math.PI)%360)+360)%360; if(i)dist+=Math.hypot(s[1]-samples[i-1][1],s[3]-samples[i-1][3]);frames.set([i,s[1],s[2],s[3],q.x,q.y,q.z,q.w,s[8],s[9],s[10],s[11],s[11],0,0,0,s[13],s[14],s[16],s[17],s[12],s[15],s[21],0,0,s[19],s[20],Number.isFinite(s[18])?s[18]:heading,speed*3.6,Math.max(0,s[2]-groundAt(s[1],s[3])),s[9],s[11],speed/sound],o)}const last=samples[samples.length-1],outcome=flight.outcome==='crash'?'crashed':flight.outcome==='landed'?'landed':'ended';await dbPutRec({id,ac:flight.aircraft==='b777'?'b777':'a380',st:['rw','lga','air10','air'].includes(flight.departure)?flight.departure:'rw',tod:'sunset',res:outcome,why:'',dur:samples.length-1,dist,sum:summ(frames),frames,ev:[[0,'Imported from simulator version 14']]});count++}localStorage.removeItem('nycFlightReplayV1');return{count,error:''}}catch(error){console.error('Could not migrate older flight history',error);return{count:0,error:'Could not import older local flights: '+error.message}}}
+function summ(F){const n=F.length/FN;let mA=0,mS=0,mG=-9,nG=9;for(let i=0;i<n;i++){const o=i*FN;mA=Math.max(mA,F[o+2]);mS=Math.max(mS,F[o+28]);mG=Math.max(mG,F[o+21]);nG=Math.min(nG,F[o+21])}return{maxAlt:mA,maxKmh:mS,maxG:mG,minG:nG,fuelUsed:F[20]-F[(n-1)*FN+20]}}
+function recObj(){const F=new Float32Array(REC.f);return{id:REC.id,...REC.meta,res:REC.res||'inflight',why:REC.why,dur:REC.t,dist:REC.dist,sum:summ(F),frames:F,ev:REC.ev.slice()}}
+async function recSave(){if(!REC.id||REC.f.length<FN*2)return;try{await dbPutRec(recObj());const l=await dbList();l.sort((a,b)=>b.id-a.id);await Promise.all(l.slice(40).map(m=>dbDel(m.id)))}catch(e){console.warn('Flight save failed',e)}}
+function recStart(){if(!started||RP.on||!P)return;Object.assign(REC,{on:true,f:[],ev:[],t:0,acc:0,id:Date.now(),saveT:0,dist:0,res:'',why:'',prev:null,lp:null,mx:{alt:0,spd:0,g:-9,ng:9},meta:{ac:AC,st:el('st').value,tod:el('tod').value}});recTick(0,true)}
+function recEnd(res,why){if(!REC.on)return;recTick(0,true);REC.on=false;REC.res=res;REC.why=why||'';recSave()}
+function recTick(dt,force){if(!REC.on||!P)return;REC.t+=dt;REC.acc+=dt;REC.saveT+=dt;if(!force&&REC.acc<.1)return;REC.acc=0;
+ const q=P.q,qv=q.clone().invert(),vb=P.vel.clone().applyQuaternion(qv),Vs=P.vel.length()+1e-3,fw=V3(0,0,-1).applyQuaternion(q),rt=V3(1,0,0).applyQuaternion(q),up=V3(0,1,0).applyQuaternion(q),al=Math.atan2(-vb.y,-vb.z)*57.2958,be=Math.asin(CL_(vb.x/Vs,-1,1))*57.2958,agl=P.pos.y-groundAt(P.pos.x,P.pos.z),hh=Math.min(Math.max(P.pos.y,0),11000),snd=340.3*Math.sqrt((288.15-6.5*hh/1000)/288.15);
+ const row=[REC.t,P.pos.x,P.pos.y,P.pos.z,q.x,q.y,q.z,q.w,P.vel.x,P.vel.y,P.vel.z,P.thr,P.thrA,P.elev,P.ail,P.rud,P.gear,P.flaps,P.brake?1:0,P.air,P.fuel,P.nz,P.onG?1:0,al,be,Math.asin(CL_(fw.y,-1,1))*57.2958,Math.atan2(rt.y,up.y)*57.2958,(Math.atan2(fw.x,-fw.z)*57.2958+360)%360,Vs*3.6,agl,P.vel.y,engF().k,Vs/snd];
+ for(const v of row)REC.f.push(v);
+ if(REC.lp)REC.dist+=Math.hypot(P.pos.x-REC.lp[0],P.pos.z-REC.lp[1]);REC.lp=[P.pos.x,P.pos.z];const m=REC.mx;m.alt=Math.max(m.alt,P.pos.y);m.spd=Math.max(m.spd,Vs*3.6);m.g=Math.max(m.g,P.nz);m.ng=Math.min(m.ng,P.nz);
+ const p=REC.prev,t=REC.t,st=Math.abs(al/57.2958)>.27+.05*P.flaps&&Vs>25&&!P.onG;
+ if(p){if(P.gearT!==p.gt)REC.ev.push([t,P.gearT?'Gear retracting':'Gear extending']);if(P.flapsT!==p.fl)REC.ev.push([t,'Flaps '+Math.round(P.flapsT*3)]);if(p.on&&!P.onG)REC.ev.push([t,'Liftoff · '+Math.round(Vs*3.6)+' km/h']);if(!p.on&&P.onG)REC.ev.push([t,'Touchdown · '+Math.abs(p.vy).toFixed(1)+' m/s sink · '+Math.round(Vs*3.6)+' km/h']);if(st&&!p.st)REC.ev.push([t,'Stall']);FL.e.forEach((s,i)=>{if(s&&s!==p.e[i])REC.ev.push([t,'Engine '+(i+1)+(s==2?' fire':' failure')])});if(FL.leak&&!p.lk)REC.ev.push([t,'Fuel leak'])}
+ REC.prev={gt:P.gearT,fl:P.flapsT,on:P.onG,vy:P.vel.y,st,e:FL.e.slice(),lk:!!FL.leak};
+ if(REC.saveT>20){REC.saveT=0;recSave()}}
+{const _crash=crash;crash=function(w){if(REC.on){recTick(0,true);REC.ev.push([REC.t,'CRASH: '+w])}const r=_crash.apply(this,arguments);recEnd('crashed',w);return r}}
+{const _reset=reset;reset=function(){recEnd(P&&!P.crashed&&P.onG&&P.vel.length()<8?'landed':'ended');_reset.apply(this,arguments);recStart()}}
+addEventListener('pagehide',()=>{if(REC.on)recSave()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&REC.on)recSave()});
+// ---- Replay ----
+function fidx(F,n,t){let lo=0,hi=n-1;while(hi-lo>1){const m=(lo+hi)>>1;if(F[m*FN]<=t)lo=m;else hi=m}return lo}
+const replayPaint=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+function replayLoading(title,message){el('aircraftLoadTitle').textContent=title;el('aircraftLoadMessage').textContent=message;el('aircraftLoading').classList.add('open')}
+async function rpStart(id){if(replaySwitching||aircraftSwitching)return;replaySwitching=true;replayLoading('Preparing replay','Loading flight recording…');let incomplete=false;
+ try{await replayPaint();const r=await dbGetFull(id);if(!r||!r.frames||r.frames.length<FN*2||r.frames.length%FN)incomplete=true;
+  else{el('logModal').classList.remove('open');if(!started){started=true;document.body.classList.add('started');startScreen.style.display='none'}
+   if(REC.on)recEnd(P&&P.onG?'landed':'ended');
+   RP.on=true;RP.rec=r;RP.F=r.frames;RP.n=r.frames.length/FN;RP.t=RP.F[0];RP.play=true;RP.fin=false;RP.spd=1;el('rpSpd').value='1';
+   el('ac').value=r.ac;el('tod').value=r.tod;applyTod(r.tod);aircraftCards.forEach(c=>c.classList.toggle('selected',c.dataset.aircraft===r.ac));reset();
+   debris.forEach(d=>scene.remove(d.o));debris=[];plane.root.visible=true;msgEl.innerHTML='';
+   el('dp').classList.add('rp','open');el('dp').classList.remove('min');document.body.classList.add('dp');document.body.classList.remove('dpmin');el('rpPlay').textContent='⏸';dpS=9;dpDraw()}}
+ finally{await replayPaint();el('aircraftLoading').classList.remove('open');replaySwitching=false}
+ if(incomplete)alert('This flight recording is incomplete and cannot be replayed.')}
+async function rpExit(){if(!RP.on||replaySwitching||aircraftSwitching)return;replaySwitching=true;replayLoading('Leaving replay','Restoring the flight simulator…');
+ try{await replayPaint();const wasStarted=started;started=false;RP.on=false;RP.rec=null;el('dp').classList.remove('rp');el('dpTitle').textContent='Flight data · live';msgEl.innerHTML='';reset();started=wasStarted;dpS=9}
+ finally{await replayPaint();el('aircraftLoading').classList.remove('open');replaySwitching=false}}
+function rpStep(dt){const F=RP.F,n=RP.n,t0=F[0],tE=F[(n-1)*FN];if(RP.play)RP.t+=dt*RP.spd;if(RP.t>=tE){RP.t=tE;if(RP.play){RP.play=false;RP.fin=true;el('rpPlay').textContent='⟲';rpEnd()}}else if(RP.fin){RP.fin=false;msgEl.innerHTML=''}if(RP.t<t0)RP.t=t0;
+ const lo=fidx(F,n,RP.t),a=lo*FN,b=Math.min(lo+1,n-1)*FN,u=F[b]>F[a]?CL_((RP.t-F[a])/(F[b]-F[a]),0,1):0,L=k=>F[a+k]+(F[b+k]-F[a+k])*u;
+ P.pos.set(L(1),L(2),L(3));P.q.set(F[a+4],F[a+5],F[a+6],F[a+7]).slerp(new T.Quaternion(F[b+4],F[b+5],F[b+6],F[b+7]),u);P.vel.set(L(8),L(9),L(10));P.thr=L(11);P.thrA=L(12);P.elev=L(13);P.ail=L(14);P.rud=L(15);P.gear=L(16);P.gearT=P.gear>.5?1:0;P.flaps=L(17);P.flapsT=P.flaps;P.brake=F[a+18]>.5?1:0;P.park=0;P.air=L(19);P.fuel=L(20);P.nz=L(21);P.onG=F[a+22]>.5;P.crashed=false;
+ animParts(dt);plane.root.position.copy(P.pos);plane.root.quaternion.copy(P.q)}
+function rpEnd(){const r=RP.rec;if(r&&r.res==='crashed'){msgEl.innerHTML='<span style="color:#ff5a4a">CRASH – '+escHtml(r.why||'')+'</span>';for(let i=0;i<90;i++)emit(P.pos.x,P.pos.y+4,P.pos.z,(R()-.5)*30,R()*26,(R()-.5)*30,1.6,40,0)}}
+// ---- Diagramme ----
+const CH=[{t:'Altitude (m)',s:[[29,'#7bd0ff','AGL'],[2,'#4a7bd0','MSL']]},{t:'Speed (km/h)',s:[[28,'#ffd166','TAS']]},{t:'Vertical speed (m/s)',s:[[30,'#80ed99','VS']],zero:1},{t:'Pitch / Roll (°)',s:[[25,'#ff9f68','Pitch'],[26,'#b794f6','Roll']],zero:1,wrap:1},{t:'Heading (°)',s:[[27,'#f6e05e','HDG']],fix:[0,360],wrap:1},{t:'G-load',s:[[21,'#ff6b6b','G']],zero:1},{t:'Angle of attack / sideslip (°)',s:[[23,'#5eead4','AoA'],[24,'#f472b6','β']],zero:1},{t:'Throttle · thrust · fuel (%)',s:[[11,'#fbbf24','Thr',100],[12,'#fb923c','N1',100],[20,'#34d399','Fuel']],fix:[0,100]},{t:'Control inputs',s:[[13,'#60a5fa','Elev'],[14,'#a78bfa','Ail'],[15,'#f87171','Rud']],fix:[-1,1]},{t:'Gear · flaps · brakes · spoilers',s:[[16,'#22d3ee','Gear'],[17,'#facc15','Flaps'],[18,'#fb7185','Brake'],[19,'#a3e635','Spoil']],fix:[0,1]},{t:'Mach',s:[[32,'#c4b5fd','Mach']]},{t:'Engine factor',s:[[31,'#fca5a5','Thrust avail.']],fix:[0,1]}];
+let dpTrack,dpEnv;
+function dpInit(){const g=el('dpGrid');CH.forEach(c=>{const d=document.createElement('div');d.className='ch';d.innerHTML='<div class="chh">'+c.t+'</div><canvas></canvas>';g.appendChild(d);c.cv=d.querySelector('canvas');
+  const seek=e=>{if(!RP.on||!c.map)return;const r=c.cv.getBoundingClientRect(),f=CL_((e.clientX-r.left-c.map.L)/c.map.W,0,1);RP.t=c.map.t0+f*(c.map.t1-c.map.t0);RP.fin=false};c.cv.onpointerdown=e=>{dpDrag=true;c.cv.setPointerCapture(e.pointerId);seek(e)};c.cv.onpointermove=e=>{if(dpDrag)seek(e)};c.cv.onpointerup=()=>dpDrag=false});
+ for(const[k,tt]of[['trk','Ground track (colour = speed)'],['env','Altitude vs speed']]){const d=document.createElement('div');d.className='ch sq';d.innerHTML='<div class="chh">'+tt+'</div><canvas></canvas>';g.appendChild(d);if(k=='trk')dpTrack=d.querySelector('canvas');else dpEnv=d.querySelector('canvas')}}
+function setCv(cv){const w=cv.clientWidth,h=cv.clientHeight;if(!w)return null;if(cv.width!==w*DPR||cv.height!==h*DPR){cv.width=w*DPR;cv.height=h*DPR}const x=cv.getContext('2d');x.setTransform(DPR,0,0,DPR,0,0);x.clearRect(0,0,w,h);return[x,w,h]}
+function drawCh(c,F,n,t0,t1,tc){const k=setCv(c.cv);if(!k)return;const[x,w,h]=k,i0=fidx(F,n,t0),i1=Math.min(n-1,fidx(F,n,t1)+1),st=Math.max(1,Math.floor((i1-i0)/260));let mn=1e18,mx=-1e18;
+ if(c.fix){mn=c.fix[0];mx=c.fix[1]}else{for(const s of c.s)for(let i=i0;i<=i1;i+=st){const v=F[i*FN+s[0]]*(s[3]||1);if(v<mn)mn=v;if(v>mx)mx=v}if(c.zero){mn=Math.min(mn,0);mx=Math.max(mx,0)}if(mx-mn<1e-6){mx+=1;mn-=1}const pd=(mx-mn)*.08;mn-=pd;mx+=pd}
+ const L=36,Tp=15,W=w-L-4,H=h-Tp-4,X=t=>L+(t-t0)/(t1-t0)*W,Y=v=>Tp+H-(v-mn)/(mx-mn)*H,fm=v=>Math.abs(v)>=100?v.toFixed(0):v.toFixed(1);
+ x.font='10px system-ui';x.fillStyle='#9fb0c8';x.strokeStyle='#ffffff18';x.lineWidth=1;for(let q=0;q<=3;q++){const v=mn+(mx-mn)*q/3,y=Y(v);x.beginPath();x.moveTo(L,y);x.lineTo(w-4,y);x.stroke();x.fillText(fm(v),1,y+3)}
+ let lg=L+2;const ci=fidx(F,n,tc);for(const s of c.s){x.strokeStyle=s[1];x.lineWidth=1.6;x.beginPath();let pv=null;for(let i=i0;i<=i1;i+=st){const v=F[i*FN+s[0]]*(s[3]||1),px=X(F[i*FN]),py=Y(v);if(pv===null||(c.wrap&&Math.abs(v-pv)>180))x.moveTo(px,py);else x.lineTo(px,py);pv=v}x.stroke();x.fillStyle=s[1];const lab=s[2]+' '+fm(F[ci*FN+s[0]]*(s[3]||1));x.fillText(lab,lg,10);lg+=x.measureText(lab).width+10}
+ if(tc>=t0&&tc<=t1){x.strokeStyle='#fff';x.lineWidth=1;const px=X(tc);x.beginPath();x.moveTo(px,Tp);x.lineTo(px,Tp+H);x.stroke()}c.map={L,W,t0,t1}}
+function drawTrack(F,n,tc){const k=setCv(dpTrack);if(!k)return;const[x,w,h]=k;let a=1e18,b=-1e18,c=1e18,d=-1e18;for(let i=0;i<n;i++){const o=i*FN;a=Math.min(a,F[o+1]);b=Math.max(b,F[o+1]);c=Math.min(c,F[o+3]);d=Math.max(d,F[o+3])}
+ const span=Math.max(b-a,d-c,900)*1.2,s=Math.min(w,h)/span,cx=(a+b)/2,cz=(c+d)/2;x.fillStyle='#16405f';x.fillRect(0,0,w,h);if(typeof MC!=='undefined'){x.save();x.translate(w/2,h/2);x.scale(s,s);x.translate(-cx,-cz);x.drawImage(MC,RX0,RZ0,MW*MS,MH*MS);x.restore()}
+ const P2=i=>[w/2+(F[i*FN+1]-cx)*s,h/2+(F[i*FN+3]-cz)*s],st=Math.max(1,Math.floor(n/400));x.lineWidth=2.4;x.lineCap='round';for(let i=st;i<n;i+=st){const p0=P2(i-st),p1=P2(i);x.strokeStyle='hsl('+(210-Math.min(1,F[i*FN+28]/1000)*210)+',95%,55%)';x.beginPath();x.moveTo(p0[0],p0[1]);x.lineTo(p1[0],p1[1]);x.stroke()}
+ const s0=P2(0),e0=P2(n-1),cu=P2(fidx(F,n,tc));x.fillStyle='#4ade80';x.beginPath();x.arc(s0[0],s0[1],4,0,6.3);x.fill();x.fillStyle='#f87171';x.beginPath();x.arc(e0[0],e0[1],4,0,6.3);x.fill();x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=1.5;x.beginPath();x.arc(cu[0],cu[1],5,0,6.3);x.fill();x.stroke();x.fillStyle='#fff';x.font='10px system-ui';x.fillText('N ↑   '+(span/1000).toFixed(1)+' km',5,h-5)}
+function drawEnv(F,n,tc){const k=setCv(dpEnv);if(!k)return;const[x,w,h]=k;let mxS=100,mxA=100;for(let i=0;i<n;i++){mxS=Math.max(mxS,F[i*FN+28]);mxA=Math.max(mxA,F[i*FN+2])}const L=38,B=16,W=w-L-6,H=h-B-8,X=v=>L+v/mxS*W,Y=v=>8+H-Math.max(0,v)/mxA*H;
+ x.font='10px system-ui';x.fillStyle='#9fb0c8';x.strokeStyle='#ffffff18';for(let q=0;q<=3;q++){const y=8+H*q/3;x.beginPath();x.moveTo(L,y);x.lineTo(w-6,y);x.stroke();x.fillText(Math.round(mxA*(1-q/3)),1,y+3);const xx=L+W*q/3;x.fillText(Math.round(mxS*q/3),xx-8,h-3)}
+ const st=Math.max(1,Math.floor(n/500));for(let i=0;i<n;i+=st){x.fillStyle='hsl('+(220-i/n*220)+',90%,60%)';x.fillRect(X(F[i*FN+28])-1.5,Y(F[i*FN+2])-1.5,3,3)}const ci=fidx(F,n,tc);x.fillStyle='#fff';x.beginPath();x.arc(X(F[ci*FN+28]),Y(F[ci*FN+2]),5,0,6.3);x.fill()}
+function dpStatsHTML(F,n,r){const sm=summ(F);let dist=0;for(let i=1;i<n;i++)dist+=Math.hypot(F[i*FN+1]-F[(i-1)*FN+1],F[i*FN+3]-F[(i-1)*FN+3]);const dur=F[(n-1)*FN]-F[0],res=r?(r.res==='crashed'?'Crashed':r.res==='landed'?'Landed':'Ended'):(P&&P.crashed?'Crashed':'In flight'),
+ c=(a,b)=>'<div><small>'+a+'</small><b>'+b+'</b></div>';return c('Time',mmss(dur))+c('Distance',(dist/1000).toFixed(1)+' km')+c('Max altitude',Math.round(sm.maxAlt)+' m')+c('Max speed',Math.round(sm.maxKmh)+' km/h')+c('Max G',sm.maxG.toFixed(2))+c('Min G',sm.minG.toFixed(2))+c('Fuel used',sm.fuelUsed.toFixed(1)+' %')+c('Result',res+(r&&r.why?' · '+escHtml(r.why):''))}
+function dpDraw(){const dp=el('dp');if(!dpTrack)return;let F,n,t0,t1,tc,ev,r=null;
+ if(RP.on){F=RP.F;n=RP.n;t0=F[0];t1=F[(n-1)*FN];tc=RP.t;ev=RP.rec.ev||[];r=RP.rec;el('dpTitle').textContent='Replay · '+(r.ac==='a380'?'A380':'777')+' · '+new Date(r.id).toLocaleString();el('rpTime').textContent=mmss(tc-t0)+' / '+mmss(t1-t0);if(!dpDrag)el('rpSeek').value=Math.round((tc-t0)/Math.max(.001,t1-t0)*1000)}
+ else{n=Math.min(REC.f.length/FN|0,1200);if(n<2){el('dpStats').innerHTML='<div><small>Waiting for flight data…</small></div>';return}F=Float32Array.from(REC.f.slice(-n*FN));t0=F[0];t1=F[(n-1)*FN];tc=t1;if(t1-t0<10)t1=t0+10;ev=REC.ev}
+ CH.forEach(c=>drawCh(c,F,n,t0,t1,tc));drawTrack(F,n,tc);drawEnv(F,n,tc);
+ if(++dpS>=6){dpS=0;el('dpStats').innerHTML=dpStatsHTML(F,n,r);const eventList=el('dpEv');eventList.replaceChildren();ev.slice(-80).forEach(e=>{if(!Array.isArray(e)||!Number.isFinite(Number(e[0])))return;const row=document.createElement('div'),link=document.createElement('a');link.dataset.t=String(Number(e[0]));link.textContent=mmss(e[0]);row.append(link,document.createTextNode(' '+String(e[1]??'')));eventList.appendChild(row)})}}
+function dpTick(dt){const dp=el('dp');if(!dp.classList.contains('open')||dp.classList.contains('min'))return;dpT+=dt;if(dpT<.15)return;dpT=0;dpDraw()}
+function dpSet(o){const dp=el('dp');dp.classList.toggle('open',o);document.body.classList.toggle('dp',o);if(o){dp.classList.remove('min');document.body.classList.remove('dpmin');dpS=9;dpDraw()}}
+// ---- Flugprotokoll (Liste, CSV/JSON-Export, Import) ----
+function dlFile(name,txt,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}
+function csvOf(r){let s=FIELDS.join(',')+'\n';const F=r.frames,n=F.length/FN;for(let i=0;i<n;i++){const o=[];for(let k=0;k<FN;k++)o.push(+F[i*FN+k].toFixed(3));s+=o.join(',')+'\n'}return s}
+async function logOpen(){const lm=el('logModal'),card=el('logCard');lm.classList.add('open');card.innerHTML='<p>Loading…</p>';let l=[],migration={count:0,error:''};try{migration=await migrateLegacyFlights();l=await dbList()}catch(e){card.innerHTML='<header><h2>Flight log</h2><button id="logX">Close</button></header><p>Flight storage is not available in this browser: '+escHtml(e.message||'unknown error')+'</p>';el('logX').onclick=()=>lm.classList.remove('open');return}
+ l.sort((a,b)=>b.id-a.id);const tot=l.reduce((a,m)=>(a.d+=m.dur||0,a.k+=(m.dist||0),a),{d:0,k:0});
+ card.innerHTML='<header><h2>Flight log</h2><span>'+l.length+' flights · '+mmss(tot.d)+' total · '+(tot.k/1000).toFixed(0)+' km</span><button id="logX">Close</button></header>'+(migration.count?'<p id="logMigrationNotice">Imported '+migration.count+' flight'+(migration.count===1?'':'s')+' from version 14.</p>':'')+(migration.error?'<p role="status">'+escHtml(migration.error)+'</p>':'')+(l.length?'<table><tr><th>Date</th><th>Aircraft</th><th>Duration</th><th>Max alt</th><th>Max speed</th><th>Result</th><th></th></tr>'+l.map(m=>'<tr><td>'+new Date(m.id).toLocaleString()+'</td><td>'+(m.ac==='a380'?'A380':'777')+'</td><td>'+mmss(m.dur||0)+'</td><td>'+Math.round(m.sum?m.sum.maxAlt:0)+' m</td><td>'+Math.round(m.sum?m.sum.maxKmh:0)+' km/h</td><td>'+(m.res==='crashed'?'Crashed':m.res==='landed'?'Landed':'Ended')+(m.why?' · '+escHtml(m.why):'')+'</td><td><button data-a="play" data-id="'+m.id+'">Replay</button><button data-a="csv" data-id="'+m.id+'">CSV</button><button data-a="json" data-id="'+m.id+'">JSON</button><button data-a="del" data-id="'+m.id+'">Delete</button></td></tr>').join('')+'</table>':'<p>No flights recorded yet. Every flight is saved automatically on this computer.</p>')+'<p>Import a saved flight (.json): <input type="file" id="logImp" accept=".json,application/json"></p>';
+ el('logX').onclick=()=>lm.classList.remove('open');
+ card.querySelectorAll('button[data-a]').forEach(b=>b.onclick=async()=>{const id=+b.dataset.id,a=b.dataset.a;if(a==='play')return rpStart(id);if(a==='del'){await dbDel(id);return logOpen()}const r=await dbGetFull(id);if(!r)return;const nm='flight-'+new Date(id).toISOString().slice(0,19).replace(/[:T]/g,'-');if(a==='csv')dlFile(nm+'.csv',csvOf(r),'text/csv');else{const{frames,...m}=r;dlFile(nm+'.json',JSON.stringify({version:1,fields:FIELDS,...m,frames:Array.from(frames,v=>+v.toFixed(4))}),'application/json')}});
+ el('logImp').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{if(f.size>12000000)throw new Error('The flight file is too large');const j=JSON.parse(await f.text());if(!Array.isArray(j.frames)||j.frames.length<FN*2||j.frames.length%FN!==0||j.frames.length>FN*36000||!j.frames.every(Number.isFinite)||j.fields&&j.fields.length!==FN)throw new Error('The flight file is invalid or incomplete');const fr=new Float32Array(j.frames),known=await dbList(),ids=new Set(known.map(m=>Number(m.id)));let id=Date.now();while(ids.has(id))id++;const ev=Array.isArray(j.ev)?j.ev.filter(v=>Array.isArray(v)&&Number.isFinite(v[0])&&typeof v[1]==='string').slice(0,10000).map(v=>[v[0],v[1].slice(0,160)]):[];await dbPutRec({id,ac:j.ac==='b777'?'b777':'a380',st:['rw','lga','air10','air'].includes(j.st)?j.st:'rw',tod:['sunset','day','night'].includes(j.tod)?j.tod:'sunset',res:['crashed','landed','ended'].includes(j.res)?j.res:'ended',why:typeof j.why==='string'?j.why.slice(0,160):'',dur:Number.isFinite(j.dur)?j.dur:fr[(fr.length/FN-1)*FN],dist:Number.isFinite(j.dist)?j.dist:0,sum:summ(fr),frames:fr,ev});await logOpen()}catch(err){console.error('Could not import flight recording',err);alert('Could not import this file: '+err.message)}}}
+el('logBtn').onclick=el('logBtn2').onclick=el('dpLog').onclick=()=>logOpen();el('dpBtn').onclick=()=>dpSet(!el('dp').classList.contains('open'));
+el('dpX').onclick=()=>{if(RP.on)rpExit();dpSet(false)};el('dpMin').onclick=()=>{const m=el('dp').classList.toggle('min');document.body.classList.toggle('dpmin',m);el('dpMin').textContent=m?'▴':'▾'};
+el('rpPlay').onclick=()=>{if(!RP.on)return;if(RP.fin||RP.t>=RP.F[(RP.n-1)*FN]-.01){RP.t=RP.F[0];RP.fin=false;RP.play=true;msgEl.innerHTML=''}else RP.play=!RP.play;el('rpPlay').textContent=RP.play?'⏸':'▶'};
+el('rpSpd').onchange=e=>{RP.spd=+e.target.value;e.target.blur()};el('rpExit').onclick=rpExit;
+el('rpSeek').oninput=e=>{if(!RP.on)return;const F=RP.F,t0=F[0],t1=F[(RP.n-1)*FN];RP.t=t0+e.target.value/1000*(t1-t0);RP.fin=false;dpDrag=true};el('rpSeek').onchange=e=>{dpDrag=false;e.target.blur()};
+el('dpEv').onclick=e=>{const t=e.target.dataset&&e.target.dataset.t;if(RP.on&&t!=null){RP.t=Math.max(RP.F[0],+t-2);RP.fin=false}};
+addEventListener('keydown',e=>{if(e.code=='Escape'&&el('logModal').classList.contains('open')){el('logModal').classList.remove('open');e.stopImmediatePropagation()}},true);
+dpInit();
 const Gv=9.81,qi=new T.Quaternion(),wq=new T.Quaternion();
 function step(dt){const a=A[AC],M=D[AC],q=P.q;P.gear+=(P.gearT-P.gear)*Math.min(1,dt*.9)*0+Math.sign(P.gearT-P.gear)*Math.min(Math.abs(P.gearT-P.gear),dt*.35);
  P.flaps+=Math.sign(P.flapsT-P.flaps)*Math.min(Math.abs(P.flapsT-P.flaps),dt*.12);
@@ -669,10 +857,11 @@ let last=performance.now(),acc=0;
 function updatePerf(now,dt){fpsFrames++;if(now-fpsAt>=500){fps=fpsFrames*1000/(now-fpsAt);fpsFrames=0;fpsAt=now;el('fps').textContent='FPS '+Math.round(fps)}
  if(showPerf){const r=ren.info.render,m=ren.info.memory,heap=performance.memory?Math.round(performance.memory.usedJSHeapSize/1048576)+' MB':'n/a',programs=ren.info.programs?ren.info.programs.length:'n/a';el('perfRows').innerHTML='FPS: '+fps.toFixed(1)+'<br>Frame time: '+(dt*1000).toFixed(2)+' ms<br>Draw calls: '+r.calls+'<br>Triangles: '+r.triangles.toLocaleString()+'<br>Lines / points: '+r.lines.toLocaleString()+' / '+r.points.toLocaleString()+'<br>Geometries: '+m.geometries+'<br>Textures: '+m.textures+'<br>WebGL programs: '+programs+'<br>Canvas: '+ren.domElement.width+' × '+ren.domElement.height+'<br>Pixel ratio: '+ren.getPixelRatio().toFixed(2)+'<br>JS heap: '+heap}}
 function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.1);last=now;tNow+=dt;if(!P)return;
+ if(!paused)el('pauseOverlay').classList.remove('open');
  if(!started){const a=A[AC],angle=tNow*.09,focus=P.pos;plane.root.position.copy(P.pos);plane.root.quaternion.copy(P.q).multiply(new T.Quaternion().setFromAxisAngle(Yax,angle));cam.position.copy(focus).add(V3(Math.cos(angle)*a.L*2,Math.max(30,a.L*.6),Math.sin(angle)*a.L*2));cam.lookAt(focus);sky.position.copy(cam.position);water.position.set(cam.position.x,0,cam.position.z);water.material.uniforms.t.value=tNow;ren.render(scene,cam);updatePerf(now,dt);return}
- if(paused){if(AU)AU.m.gain.setTargetAtTime(0,AU.C.currentTime,.05);ren.render(scene,cam);updatePerf(now,dt);return}
- sampleFlightStats(dt);
- if(!P.crashed){acc+=dt;let n=0;while(acc>=1/60&&n++<5){step(1/60);acc-=1/60;if(P.crashed)break}animParts(dt);updFail(dt);plane.nl[2].visible=(tNow%1.3)<.12&&!FL.elec;plane.root.position.copy(P.pos);plane.root.quaternion.copy(P.q)}
+ if(paused){el('pauseOverlay').classList.add('open');if(AU)AU.m.gain.setTargetAtTime(0,AU.C.currentTime,.05);ren.render(scene,cam);updatePerf(now,dt);return}
+ if(!RP.on)sampleFlightStats(dt);
+ if(RP.on)rpStep(dt);else if(!P.crashed){acc+=dt;let n=0;while(acc>=1/60&&n++<5){step(1/60);acc-=1/60;if(P.crashed)break}animParts(dt);updFail(dt);recTick(dt);plane.nl[2].visible=(tNow%1.3)<.12&&!FL.elec;plane.root.position.copy(P.pos);plane.root.quaternion.copy(P.q)}
  else{P.crashT+=dt;updDebris(dt);flash.intensity=Math.max(0,flash.intensity-dt*3);fireTick(dt)}
  updP(dt);updAudio();updBoats(dt);fxUpd(dt);water.material.uniforms.t.value=tNow;
  const a=A[AC];let focus=P.pos,gq=P.q;if(P.crashed&&debris.length){focus=debris[0].o.position}
@@ -680,7 +869,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.
  else{setFov(65);plane.root.visible=true;const ang=tNow*.25;const tp=focus.clone().add(V3(Math.cos(ang)*a.L*1.4,a.L*.5,Math.sin(ang)*a.L*1.4));cam.position.lerp(tp,1-Math.exp(-2*dt));const m=new T.Matrix4().lookAt(cam.position,focus,Yax),qq=new T.Quaternion().setFromRotationMatrix(m);cam.quaternion.slerp(qq,1-Math.exp(-4*dt))}
  if(P.crashed&&P.crashT<1.6){const sk=(1.6-P.crashT)*5;cam.position.x+=(R()-.5)*sk;cam.position.y+=(R()-.5)*sk}const gh=groundAt(cam.position.x,cam.position.z);if(cam.position.y<gh+3)cam.position.y=gh+3;
  sky.position.copy(cam.position);water.position.set(cam.position.x,0,cam.position.z);
- el('v').textContent=Math.round(P.vel.length()*3.6);el('a').textContent=Math.round(P.pos.y-groundAt(P.pos.x,P.pos.z));el('vs').textContent=P.vel.y.toFixed(1);el('t').textContent=Math.round(P.thr*100);
+ el('v').textContent=Math.round(P.vel.length()*3.6);el('a').textContent=Math.round(Math.max(0,P.pos.y-groundAt(P.pos.x,P.pos.z)));el('vs').textContent=P.vel.y.toFixed(1);el('t').textContent=Math.round(P.thr*100);
  el('br').textContent=P.brake?(P.park?'Park':'ON'):'–';el('fuel').textContent=Math.round(P.fuel);el('fuel').style.color=P.fuel<15?'#ff6a5a':'';const rf=el('rf'),fillReady=canRefuel();rf.disabled=!fillReady||P.fuel>=100;rf.textContent=P.fuel>=100?'Tank full':fillReady?'Refuel (T)':P.onG?'Refuel (stopped)':'Refuel (on ground only)';el('g').textContent=P.gear<.05?'Down':P.gear>.95?'Up':'…';el('f').textContent=Math.round(P.flaps*3);el('gl').textContent=P.nz.toFixed(1);
  if(!P.crashed){const stl=Math.abs(Math.atan2(-P.vel.clone().applyQuaternion(qi.copy(P.q).invert()).y,-P.vel.clone().applyQuaternion(qi).z))>.27+.05*P.flaps&&P.vel.length()>25&&!P.onG;const Vs_=P.vel.length(),alt_=P.pos.y-groundAt(P.pos.x,P.pos.z);let m='';
   if(stl)m='<span style="color:#ff5a4a">STALL – Lower the nose and add thrust!</span>';
@@ -689,7 +878,7 @@ function loop(now){requestAnimationFrame(loop);let dt=Math.min((now-last)/1000,.
   else if(!P.onG&&P.gear>.5&&alt_<200&&P.vel.y<-1.5)m='<span style="color:#ffb347">Lower landing gear (G)!</span>';
   else if(!P.onG&&P.gear<.05&&alt_>60&&P.vel.y>2&&Vs_>85)m='<small>Raise landing gear (G)</small>';
   msgEl.innerHTML=m}drawMap();
- cullTiles();ren.render(scene,cam);updatePerf(now,dt)}
+ cullTiles();ren.render(scene,cam);updatePerf(now,dt);dpTick(dt)}
 // ---- STL-Stadt: Lower Manhattan, Jersey City, Downtown Brooklyn ----
 const FAC2='{vec3 vN=normalize(cross(dFdx(vW),dFdy(vW)));vec3 vL=vec3(vW.x,vW.y-3.,vW.z);float vS=vI3.x,vH=vI3.y,vD=length(vViewPosition);vec2 vI=vec2(vI3.z*13.17,vI3.z*7.31);'+FAC.replace('float roof=step(.5,vN.y)','float roof=step(.55,abs(vN.y))').replace('float c=abs(vN.x)>.5?vL.z:vL.x;','float c=-vL.x*vN.z+vL.z*vN.x;')+'}';
 let shTex=null,shData=null;const SHC=12,SHW=Math.ceil((SRX1-SRX0)/SHC),SHH=Math.ceil((SRZ1-SRZ0)/SHC);
