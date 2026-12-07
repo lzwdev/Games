@@ -84,6 +84,35 @@ details.cl summary em{width:100%;font-style:normal;color:var(--mu);font-size:.85
 <script>
 /* ===== Einheiten: Länge AU, Zeit Jahre, Masse Sonnenmassen (G = 4π²) ===== */
 const $=id=>document.getElementById(id),cv=$('c'),cx=cv.getContext('2d');
+const isTextEntry=e=>e.target?.closest?.('input,textarea,select,[contenteditable="true"]');
+const iconSvg=name=>{
+  const paths={
+    universe:'<circle cx="12" cy="12" r="2"/><ellipse cx="12" cy="12" rx="9" ry="4.5"/><ellipse cx="12" cy="12" rx="4.5" ry="9" transform="rotate(45 12 12)"/>',
+    select:'<path d="m5 3 14 10-6 1-3 6L5 3Z"/>',
+    add:'<path d="M12 5v14M5 12h14"/>',
+    zoomIn:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M10.8 7.5v6.6M7.5 10.8h6.6"/>',
+    zoomOut:'<circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5M7.5 10.8h6.6"/>',
+    pause:'<path d="M8 5v14M16 5v14"/>',
+    play:'<path d="m8 5 11 7-11 7V5Z"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.4 1.1-1.4 2.4-1.7-.7a8 8 0 0 1-1.6.9l-.3 1.8h-2.8l-.3-1.8a8 8 0 0 1-1.6-.9l-1.7.7-1.4-2.4 1.4-1.1a7 7 0 0 1 0-1.9l-1.4-1.2 1.4-2.4 1.7.7a8 8 0 0 1 1.6-.9l.3-1.8h2.8l.3 1.8a8 8 0 0 1 1.6.9l1.7-.7 1.4 2.4-1.4 1.2a7 7 0 0 1-.1 1.8Z"/>',
+    log:'<path d="M7 3h8l4 4v14H7zM15 3v5h5M10 12h6M10 16h6"/>',
+    help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 1 1 4.5 1.8c-1.3 1.2-2 1.5-2 3M12 17.5v.1"/>',
+    expand:'<path d="M8 4H4v4M16 4h4v4M4 16v4h4M20 16v4h-4M4 8l5-5M20 8l-5-5M4 16l5 5M20 16l-5 5"/>',
+    eyeOff:'<path d="M3 3l18 18M10.6 10.7a2 2 0 0 0 2.7 2.7M9.9 5.2A10.8 10.8 0 0 1 12 5c5.5 0 9 7 9 7a15 15 0 0 1-3.1 3.8M6.2 6.3C4.1 7.7 3 12 3 12s3.5 7 9 7a9 9 0 0 0 2.2-.3"/>',
+    eye:'<path d="M2.5 12s3.5-7 9.5-7 9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z"/><circle cx="12" cy="12" r="2.5"/>',
+    clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    target:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v3M22 12h-3M12 22v-3M2 12h3"/>',
+    status:'<path d="M4 19V9h4v10M10 19V5h4v14M16 19v-7h4v7M3 21h18"/>',
+    bell:'<path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/>',
+    edit:'<path d="m4 16.5-.8 4.3 4.3-.8L19 8.5 15.5 5 4 16.5Z"/><path d="m13.8 6.7 3.5 3.5"/>',
+    save:'<path d="M5 3h12l4 4v14H3V3h2Z"/><path d="M7 3v6h10V3M7 21v-8h10v8"/>',
+    chart:'<path d="M4 20V4M4 20h17"/><path d="m7 15 4-5 3 2 5-7"/>',
+    trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V4h6v3"/>',
+    palette:'<path d="M12 3a9 9 0 1 0 0 18h1.5a2 2 0 0 0 1.2-3.6 1.5 1.5 0 0 1 .9-2.7H18A3 3 0 0 0 21 12a9 9 0 0 0-9-9Z"/><path d="M7.5 11h.1M10 7.5h.1M15 7.5h.1"/>',
+    event:'<path d="m12 3 9 17H3L12 3Z"/><path d="M12 9v5M12 17v.1"/>'
+  };
+  return `<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${paths[name]||paths.universe}</svg>`;
+};
 var CFG={bloom:true,bloomAmt:1,stars:true,shake:true,labels:true,scalebar:true,fps:true,fxq:1,trail:400,eta:.06,budget:2.2,autoslow:true,evolve:true,accent:'#6ea8ff',opacity:.84,ui:1};
 const G=39.478,KMS=4.74047,AUKM=1.496e8,LY=63241.1,PC=206265,ME=3.003e-6,RSUN=.00465,REARTH=4.26e-5,CK=299792.458;
 const SP=[0,.1,.5,1,2,5,10,25,50,100];
@@ -154,7 +183,7 @@ function merge(a,b){ // Impulserhaltend; gibt den entfernten Körper zurück
   return oth;
 }
 function boom(o,c,n,s){for(let i=0;i<n;i++){const a=Math.random()*6.283,v=s*(.3+Math.random());parts.push({x:o.x,y:o.y,ox:0,oy:0,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,c})}}
-function log(s){logs.push(s);if(logs.length>40)logs.shift();$('log').innerHTML=logs.slice(-6).map(t=>'<div>'+t+'</div>').join('')}
+function log(s){if(logs[logs.length-1]!==s){logs.push(s);if(logs.length>40)logs.shift()}$('log').innerHTML=logs.slice(-6).map(t=>'<div>'+t+'</div>').join('')}
 
 /* ===== Szenarien ===== */
 function disc(x,y,vx,vy,bhN,Mbh,Mt,N,r0,r1,dir,tag){ // Scheibengalaxie, Umlaufgeschwindigkeit aus eingeschlossener Masse
@@ -260,25 +289,25 @@ function render(){
 /* ===== UI ===== */
 const bar=$('bar');let typeBtns=[],sizeBtns=[],bP,bT,bG,bF,bK,bM1,bM2,slider,spLab;
 function sec(t){const h=document.createElement('h4');h.textContent=t;bar.appendChild(h);const d=document.createElement('div');bar.appendChild(d);return d}
-function btn(p,t,fn){const b=document.createElement('button');b.textContent=t;b.onclick=()=>{fn();b.blur();ui()};p.appendChild(b);return b}
+function btn(p,t,fn,ic){const b=document.createElement('button');if(ic)b.innerHTML=iconSvg(ic)+'<span>'+t+'</span>';else b.textContent=t;b.onclick=()=>{fn();b.blur();ui()};p.appendChild(b);return b}
 function zoomBy(f){cam.z=Math.min(1e9,Math.max(1e-12,cam.z*f))}
 function setSpeed(i){speedI=Math.max(0,Math.min(SP.length-1,i));slider.value=speedI}
 function build(){
-  bar.innerHTML='<span class="t">🌌 Universum-Simulator</span>';
+  bar.innerHTML='<span class="t">'+iconSvg('universe')+' Universum-Simulator</span>';
   let s=sec('Szenarien (maßstabsgetreu)');Object.keys(SC).forEach(k=>btn(s,SC[k].n,()=>load(k)));
-  s=sec('Werkzeug (V)');bM1=btn(s,'✋ Auswählen / Ziehen',()=>mode='select');bM2=btn(s,'➕ Erstellen',()=>mode='create');
+  s=sec('Werkzeug (V)');bM1=btn(s,'Auswählen / Ziehen',()=>mode='select','select');bM2=btn(s,'Erstellen',()=>mode='create','add');
   s=sec('Körper platzieren (1–5)');typeBtns=TYPES.map((t,i)=>btn(s,(i+1)+' '+t.n,()=>{type=i;mode='create'}));
   s=sec('Größe');sizeBtns=SIZES.map((t,i)=>btn(s,t,()=>size=i));
   s=sec('Simulation');
   bP=btn(s,'',()=>paused=!paused);bT=btn(s,'Spuren (T)',()=>trails=!trails);bG=btn(s,'Gitter (G)',()=>grid=!grid);
   bF=btn(s,'Folgen (F)',()=>follow=!follow);bK=btn(s,'Sichtbare Kollisionen (K)',()=>visCol=!visCol);
-  btn(s,'🔍−',()=>zoomBy(1/3));btn(s,'🔍+',()=>zoomBy(3));btn(s,'Reset (R)',()=>load(preset));btn(s,'Clear (C)',()=>{bodies=[];sel=null;log('Alle Körper entfernt')});btn(s,'Hilfe (H)',()=>$('help').classList.toggle('show'));
+  btn(s,'Herauszoomen',()=>zoomBy(1/3),'zoomOut');btn(s,'Hineinzoomen',()=>zoomBy(3),'zoomIn');btn(s,'Reset (R)',()=>load(preset));btn(s,'Clear (C)',()=>{bodies=[];sel=null;log('Alle Körper entfernt')});btn(s,'Hilfe (H)',()=>$('help').classList.toggle('show'),'help');
   const d=document.createElement('div');d.style.marginTop='6px';slider=document.createElement('input');slider.type='range';slider.min=0;slider.max=SP.length-1;slider.value=speedI;
   spLab=document.createElement('span');slider.oninput=()=>{speedI=+slider.value;ui()};d.append('Tempo ',slider,' ',spLab);s.appendChild(d);
 }
 function ui(){
   typeBtns.forEach((b,i)=>b.classList.toggle('on',mode==='create'&&i===type));bM1.classList.toggle('on',mode==='select');bM2.classList.toggle('on',mode==='create');cv.style.cursor=mode==='select'?'grab':'crosshair';sizeBtns.forEach((b,i)=>b.classList.toggle('on',i===size));
-  bP.textContent=paused?'▶ Weiter':'⏸ Pause';bP.classList.toggle('on',paused);bT.classList.toggle('on',trails);bG.classList.toggle('on',grid);bF.classList.toggle('on',follow);bK.classList.toggle('on',visCol);
+  bP.textContent=paused?'Weiter':'Pause';bP.classList.toggle('on',paused);bT.classList.toggle('on',trails);bG.classList.toggle('on',grid);bF.classList.toggle('on',follow);bK.classList.toggle('on',visCol);
   spLab.textContent=SP[speedI]+'×';
 }
 let fps=0,fc=0,ft=performance.now();
@@ -317,6 +346,7 @@ cv.addEventListener('wheel',e=>{
   cam.z=z1;cam.x=ax-(e.clientX-W/2)/z1;cam.y=ay-(e.clientY-H/2)/z1;
 },{passive:false});
 addEventListener('keydown',e=>{
+  if(isTextEntry(e))return;
   const k=e.key;if(k.startsWith('Arrow')){keys[k]=1;follow=false;e.preventDefault();return}
   if(k===' '){paused=!paused;e.preventDefault()}else if(k>='1'&&k<='5'){type=+k-1;mode='create'}else if(k==='v'||k==='V')mode=mode==='select'?'create':'select';
   else if(k==='+'||k==='=')setSpeed(speedI+1);else if(k==='-')setSpeed(speedI-1);
@@ -474,7 +504,7 @@ function drawFx(){
   cx.globalAlpha=1;cx.globalCompositeOperation='source-over'}
 const _render=render;render=function(){_render();drawFx()};
 const _hud=hud;
-hud=function(){_hud();if(slowF<.98&&!paused)$('hud').innerHTML+='<br><span style="color:#ffb86b">⏱ Zeitlupe: '+nf(slowF*100,slowF<.1?2:0)+' % (Nahbegegnung, kleine Zeitschritte)</span>';if(!sel)return;let h=$('hud').innerHTML.replace('(undefined)','('+(NAMES[sel.k]||'')+')'),x='';
+hud=function(){_hud();if(slowF<.98&&!paused)$('hud').innerHTML+='<br><span style="color:#ffb86b">'+iconSvg('clock')+' Zeitlupe: '+nf(slowF*100,slowF<.1?2:0)+' % (Nahbegegnung, kleine Zeitschritte)</span>';if(!sel)return;let h=$('hud').innerHTML.replace('(undefined)','('+(NAMES[sel.k]||'')+')'),x='';
   if(sel.k==='bin')x=`<br>Abstand: ${fD(sel.a)} · Verschmelzung in ${fT(sel.a**4/(4*sel.beta))}<br>${NAMES[sel.c1.k]} ${nf(sel.c1.m,2)} + ${NAMES[sel.c2.k]} ${nf(sel.c2.m,2)} M☉`;
   else if(sel.k==='bh')x=`<br>Spin χ: ${nf(sel.J/(6.24e-4*sel.m*sel.m),2)}`;
   else if(sel.J){const w=om(sel),wc=Math.sqrt(G*sel.m/sel.r**3);x=`<br>Rotation: ${fP(w)} (${nf(100*Math.abs(w)/wc,Math.abs(w)/wc<.01?4:1)} % der Aufbruchrate)`}
@@ -498,8 +528,8 @@ load=function(name){
     accel();log('Szenario: '+sc.n);ui();
   }else{_load(name);if(name!=='milch'&&name!=='kollision')E2=1e-14;accel();const s=bodies.find(b=>b.name==='Sonne');if(s)s.age=4.6e9}};
 const _build=build;
-build=function(){_build();const s=sec('Sternenleben & Ereignisse');btn(s,'💥 Lebensende / Supernova (E)',trigger)};
-addEventListener('keydown',e=>{const k=e.key;if(k==='6'||k==='7'){type=+k-1;mode='create';ui()}else if(k==='e'||k==='E'||k==='s'||k==='S')trigger()});
+build=function(){_build();const s=sec('Sternenleben & Ereignisse');btn(s,'Lebensende / Supernova (E)',trigger,'event')};
+addEventListener('keydown',e=>{if(isTextEntry(e))return;const k=e.key;if(k==='6'||k==='7'){type=+k-1;mode='create';ui()}else if(k==='e'||k==='E'||k==='s'||k==='S')trigger()});
 $('help').insertAdjacentHTML('beforeend','<br><small><kbd>6</kbd> Weißer Zwerg · <kbd>7</kbd> Neutronenstern · <kbd>E</kbd> Lebensende/Supernova des ausgewählten Sterns</small>');
 $('leg').insertAdjacentHTML('beforeend','<span class="dot" style="background:#dfe9ff"></span>Weißer Zwerg<span class="dot" style="background:#9fe8ff"></span>Neutronenstern');
 
@@ -787,6 +817,7 @@ addEventListener('mouseup',e=>{if(e.button===0&&box){const x0=Math.min(box.x,e.c
   for(const b of bodies)if(!b.rail&&b.sx>=x0&&b.sx<=x1&&b.sy>=y0&&b.sy<=y1)selSet.add(b);if(selSet.size){sel=[...selSet][0];log(`${selSet.size} Objekte ausgewählt`)}box=null}});
 addEventListener('mousemove',()=>{mouseSeen=true});
 addEventListener('keydown',e=>{ // Capture-Phase: verhindert, dass Strg+C das alte „Clear“ auslöst
+  if(isTextEntry(e))return;
   const k=(e.key||'').toLowerCase(),mod=e.ctrlKey||e.metaKey;if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName))return;
   if(mod&&'cxvda'.includes(k)&&k.length===1){e.preventDefault();e.stopImmediatePropagation();
     if(k==='c')copySel();else if(k==='x')cutSel();else if(k==='v')pasteMouse();else if(k==='d')dupSel();else selectAll();ui();return}
@@ -804,7 +835,7 @@ const _r5=render;render=function(){zoomStep();_r5();drawSel()};
 const _h5=hud;hud=function(){_h5();if(!sel)return;const d=sel.r*cam.z*2;$('hud').innerHTML+=`<br>Bildschirmgröße: ${nf(d,d<1?4:1)} px${selSet.size>1?' · Auswahl: '+selSet.size+' Objekte':''}`};
 const _b5=build;build=function(){_b5();const s=sec('Auswahl & Zwischenablage');
   btn(s,'Kopieren (Strg+C)',copySel);btn(s,'Ausschneiden (Strg+X)',cutSel);btn(s,'Einsetzen (Strg+V)',()=>pasteAt(cam.x,cam.y,true));btn(s,'Duplizieren (Strg+D)',dupSel);btn(s,'Alles (Strg+A)',selectAll);
-  btn(s,'🔍 Auf Auswahl zoomen (Z)',zoomSel);bScale=btn(s,'',()=>trueScale=!trueScale);
+  btn(s,'Auf Auswahl zoomen (Z)',zoomSel,'zoomIn');bScale=btn(s,'',()=>trueScale=!trueScale);
   const t=document.createElement('div');t.style.cssText='font-size:11px;opacity:.7;margin-top:4px';t.textContent='Shift+Klick: Auswahl erweitern · Shift+Ziehen: Rahmen · Einsetzen bei Maus';s.appendChild(t)};
 const _u5=ui;ui=function(){_u5();if(bScale){bScale.textContent=trueScale?'Maßstab: echt (M)':'Maßstab: sichtbar (M)';bScale.classList.toggle('on',trueScale)}};
 
@@ -858,6 +889,24 @@ build();load('sonne');
 /* ===== Teil 6: Update-Log, Einstellungen, einklappbare Panels, neues UI ===== */
 /* WICHTIG: Bei JEDER Änderung am Projekt oben einen neuen Eintrag in CHANGELOG ergänzen (Version, Datum, Uhrzeit, Änderungen). */
 const CHANGELOG=[
+{v:'1.8.8',d:'2026-12-07',t:'19:03',title:'Eingaben in Such- und Formularfeldern abgesichert',items:[
+'Tastenkürzel der Simulation greifen nicht mehr, während Such- und Formularfelder bearbeitet werden',
+'Szenarien filtern und Körper bearbeiten, ohne unbeabsichtigt Simulationstasten auszulösen',
+'Auf Mobilgeräten ist das Statusfenster begrenzt und scrollbar, damit es das Hauptmenü nicht überlagert']},
+{v:'1.8.7',d:'2026-12-07',t:'19:03',title:'Simulationen speichern, Körper bearbeiten, Szenarien filtern und Statistiken',items:[
+'Simulationen lokal speichern und laden, inklusive Körper, Bahnen, Kamera und Simulationszustand',
+'Ausgewählte Körper direkt bearbeiten: Name, Masse, Radius, Position und Geschwindigkeit',
+'Szenarien im Hauptmenü über eine Suche filtern',
+'Live-Statistik zu Körperarten, Gesamtmasse, schnellstem Körper und mittlerer Geschwindigkeit']},
+{v:'1.8.6',d:'2026-12-07',t:'18:51',title:'Konsistente SVG-Icons statt Emojis',items:[
+'Emoji-Symbole in Werkzeugleiste, Panels, Menüs und Dialogen durch einheitliche SVG-Icons ersetzt',
+'Icon-Buttons haben zugängliche Beschriftungen für Screenreader und Tooltips',
+'Icons passen sich automatisch an Akzentfarbe und aktivierten Zustand an']},
+{v:'1.8.5',d:'2026-12-07',t:'18:45',title:'Responsive Oberfläche und UI-Bugfixes',items:[
+'Responsive Anpassungen für Smartphones: kompaktere Werkzeugleiste, übereinander angeordnete Panels und ausgeblendete Nebenbereiche',
+'Design verbessert: klarere Kontraste, weichere Ränder, bessere Buttons und konsistente Abstände',
+'Fehler behoben: identische Ereignisse werden nicht mehr mehrfach direkt hintereinander ins Kollisions-Log geschrieben',
+'Fenster und Werkzeugleiste bleiben auf engen Bildschirmen innerhalb des sichtbaren Bereichs']},
 {v:'1.8.4',d:'2026-11-30',t:'20:45',title:'Menübreite begrenzt, weiche Klap- und Blend-Animationen',items:[
 'Fehler behoben: Das Menü „Universum-Simulator“ wurde durch lange Button-Beschriftungen nach rechts gezogen – jetzt feste maximale Breite (320 px), Buttons brechen kompakt um und werden kleiner dargestellt',
 'Einklappen und Aufklappen der Fenster (Klick auf die Titelleiste) läuft jetzt als weiche Höhen-Animation statt hartem Verschwinden',
@@ -889,18 +938,18 @@ const saveCfg=()=>{try{localStorage.setItem('unisim.cfg',JSON.stringify(CFG))}ca
 const mk=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html!==undefined)e.innerHTML=html;return e};
 
 /* --- einklappbare Panels --- */
-function wrap(id,title,icon){const el=$(id),w=mk('div','pw'),h=mk('div','ph',`<span>${icon}</span><b>${title}</b><i class="pc">▾</i>`);w.id='w-'+id;
+function wrap(id,title,icon){const el=$(id),w=mk('div','pw'),h=mk('div','ph',`<span>${iconSvg(icon)}</span><b>${title}</b><i class="pc">▾</i>`);w.id='w-'+id;
   el.parentNode.insertBefore(w,el);w.append(h,el);if(UI.closed[id])w.classList.add('closed');
   h.onclick=()=>{w.classList.toggle('closed');UI.closed[id]=w.classList.contains('closed');saveUI()}}
-wrap('bar','Universum-Simulator','🌌');wrap('hud','Status & Info','📊');wrap('log','Ereignis-Log','🔔');wrap('leg','Legende','🎨');
+wrap('bar','Universum-Simulator','universe');wrap('hud','Status & Info','status');wrap('log','Ereignis-Log','bell');wrap('leg','Legende','palette');
 function enhance(){bar.querySelectorAll('h4').forEach(h=>{const key=h.textContent;h.classList.add('acc');if(UI.shut[key])h.classList.add('shut');h.onclick=()=>{h.classList.toggle('shut');UI.shut[key]=h.classList.contains('shut');saveUI()}})}
 const _b6=build;build=function(){_b6();enhance()};
 
 /* --- Fenster (Einstellungen, Update-Log) --- */
 const MD=[];
-function modal(title,icon){const md=mk('div','md'),b=mk('div','p mb'),h=mk('div','mh',`<span>${icon}</span><b>${title}</b>`),x=mk('button','','✕'),c=mk('div','mc');
+function modal(title,icon){const md=mk('div','md'),b=mk('div','p mb'),h=mk('div','mh',`<span>${iconSvg(icon)}</span><b>${title}</b>`),x=mk('button','','×'),c=mk('div','mc');
   x.onclick=()=>md.classList.remove('show');h.appendChild(x);b.append(h,c);md.appendChild(b);md.onclick=e=>{if(e.target===md)md.classList.remove('show')};document.body.appendChild(md);MD.push(md);return{md,c}}
-const setM=modal('Einstellungen','⚙️'),logM=modal('Update-Log','📜');
+const setM=modal('Einstellungen','settings'),logM=modal('Update-Log','log');
 const toggleM=m=>{const open=m.classList.contains('show');MD.forEach(x=>x.classList.remove('show'));if(!open)m.classList.add('show')};
 function renderLog(){const fd=(d,t)=>{const p=d.split('-');return `${p[2]}.${p[1]}.${p[0]}`+(t?`, ${t} Uhr`:' (Uhrzeit nicht erfasst, nachgetragen)')};
   logM.c.innerHTML=CHANGELOG.map((e,i)=>`<details class="cl"${i===0?' open':''}><summary><span class="vb2">v${e.v}</span><b>${e.title}</b><em>${fd(e.d,e.t)}</em></summary><ul>${e.items.map(x=>`<li>${x}</li>`).join('')}</ul></details>`).join('')+'<div style="opacity:.6;font-size:.85em;margin-top:8px">Dieses Log wird bei jeder Änderung am Projekt ergänzt.</div>'}
@@ -934,15 +983,15 @@ addEventListener('resize',()=>{bgReal=null;applyBg()});
 
 /* --- Werkzeugleiste --- */
 const tb=mk('div','p');tb.id='tb';document.body.appendChild(tb);
-function tbtn(t,tip,fn){const b=mk('button','',t);b.title=tip;b.onclick=()=>{fn();b.blur();ui()};tb.appendChild(b);return b}
-const tbP=tbtn('⏸','Pause (Leertaste)',()=>paused=!paused);tbtn('−','Langsamer (-)',()=>setSpeed(speedI-1));const tbS=mk('span','sp','1×');tb.appendChild(tbS);tbtn('+','Schneller (+)',()=>setSpeed(speedI+1));
-tbtn('⚙️','Einstellungen (O)',()=>toggleM(setM.md));tbtn('📜','Update-Log (L)',()=>{renderLog();toggleM(logM.md)});tbtn('❔','Hilfe (H)',()=>$('help').classList.toggle('show'));
-tbtn('⛶','Vollbild',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
-tbtn('🙈','Oberfläche ausblenden (U)',()=>document.body.classList.add('hideui'));
+function tbtn(t,tip,fn){const b=mk('button','',iconSvg(t));b.title=tip;b.setAttribute('aria-label',tip);b.onclick=()=>{fn();b.blur();ui()};tb.appendChild(b);return b}
+const tbP=tbtn('pause','Pause (Leertaste)',()=>paused=!paused);tbtn('zoomOut','Langsamer (-)',()=>setSpeed(speedI-1));const tbS=mk('span','sp','1×');tb.appendChild(tbS);tbtn('zoomIn','Schneller (+)',()=>setSpeed(speedI+1));
+tbtn('settings','Einstellungen (O)',()=>toggleM(setM.md));tbtn('log','Update-Log (L)',()=>{renderLog();toggleM(logM.md)});tbtn('help','Hilfe (H)',()=>$('help').classList.toggle('show'));
+tbtn('expand','Vollbild',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
+tbtn('eyeOff','Oberfläche ausblenden (U)',()=>document.body.classList.add('hideui'));
 const vbadge=mk('span','vb','v'+VERSION);vbadge.title='Update-Log öffnen';vbadge.onclick=()=>{renderLog();toggleM(logM.md)};tb.appendChild(vbadge);
-const tbr=mk('button','','👁');tbr.id='tbr';tbr.title='Oberfläche einblenden (U)';tbr.onclick=()=>document.body.classList.remove('hideui');document.body.appendChild(tbr);
-const _u6=ui;ui=function(){_u6();tbP.textContent=paused?'▶':'⏸';tbS.textContent=paused?'Pause':SP[speedI]+'×'};
-addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey)return;const tg=e.target&&e.target.tagName,k=(e.key||'').toLowerCase();if(/INPUT|TEXTAREA|SELECT/.test(tg||'')&&e.target.type!=='range'&&e.target.type!=='checkbox')return;
+const tbr=mk('button','',iconSvg('eye'));tbr.id='tbr';tbr.title='Oberfläche einblenden (U)';tbr.setAttribute('aria-label',tbr.title);tbr.onclick=()=>document.body.classList.remove('hideui');document.body.appendChild(tbr);
+const _u6=ui;ui=function(){_u6();tbP.innerHTML=iconSvg(paused?'play':'pause');tbP.title=paused?'Weiter (Leertaste)':'Pause (Leertaste)';tbP.setAttribute('aria-label',tbP.title);tbS.textContent=paused?'Pause':SP[speedI]+'×'};
+addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||e.altKey||isTextEntry(e))return;const k=(e.key||'').toLowerCase();
   if(k==='escape'&&MD.some(m=>m.classList.contains('show'))){MD.forEach(m=>m.classList.remove('show'));e.stopImmediatePropagation();return}
   if(k==='o')toggleM(setM.md);else if(k==='l'){renderLog();toggleM(logM.md)}else if(k==='u')document.body.classList.toggle('hideui')},true);
 $('help').insertAdjacentHTML('beforeend','<br><small><kbd>O</kbd> Einstellungen · <kbd>L</kbd> Update-Log · <kbd>U</kbd> Oberfläche aus-/einblenden · Panels per Klick auf die Titelleiste auf-/zuklappen</small>');
@@ -956,20 +1005,20 @@ const sbl=SETS['Grafik'].find(d=>d[1]==='scalebar');if(sbl)sbl[2]='Skalenleiste 
 function applyCfg(){const r=document.documentElement.style;r.setProperty('--ac',CFG.accent);r.setProperty('--pa',CFG.opacity);document.body.style.fontSize=(13*CFG.ui)+'px';document.body.classList.toggle('glass',!!CFG.glass);applyBg()}
 /* Menü: nur noch einmalige Funktionen (Pause, Tempo, Zoom, Folgen, Hilfe liegen in der Werkzeugleiste) */
 function enhance(){
-  [...bar.querySelectorAll('button')].forEach(b=>{const t=b.textContent;if(/^(⏸|▶|Hilfe|Folgen)/.test(t)||/^🔍[−+]$/.test(t))b.remove()});
+  [...bar.querySelectorAll('button')].forEach(b=>{const t=b.textContent;if(/^(Pause|Weiter|Hilfe|Folgen)/.test(t)||/^(Herauszoomen|Hineinzoomen)$/.test(t))b.remove()});
   if(slider&&slider.parentNode&&slider.parentNode.remove)slider.parentNode.remove();
   bar.querySelectorAll('h4').forEach(h=>{const key=h.textContent;h.classList.add('acc');if(UI.shut[key])h.classList.add('shut');h.onclick=()=>{h.classList.toggle('shut');UI.shut[key]=h.classList.contains('shut');saveUI()}})}
 /* Werkzeugleiste neu aufbauen: Zeit | Ansicht | Fenster */
 if(tb.replaceChildren)tb.replaceChildren();else while(tb.firstChild)tb.removeChild(tb.firstChild);
-const tP=tbtn('⏸','Pause (Leertaste)',()=>paused=!paused);const sl=mk('input');sl.type='range';sl.min=0;sl.max=1000;sl.step=1;sl.value=0;sl.id='speedSl';sl.title='Geschwindigkeit 1× bis 500× (auch Tasten + und -)';sl.oninput=()=>setSpeedPos(+sl.value);tb.appendChild(sl);const tS=mk('span','sp','1×');tb.appendChild(tS);
+const tP=tbtn('pause','Pause (Leertaste)',()=>paused=!paused);const sl=mk('input');sl.type='range';sl.min=0;sl.max=1000;sl.step=1;sl.value=0;sl.id='speedSl';sl.title='Geschwindigkeit 1× bis 500× (auch Tasten + und -)';sl.oninput=()=>setSpeedPos(+sl.value);tb.appendChild(sl);const tS=mk('span','sp','1×');tb.appendChild(tS);
 tb.appendChild(mk('i','sep'));
-tbtn('🔍−','Herauszoomen',()=>zoomBy(1/3));tbtn('🔍+','Hineinzoomen',()=>zoomBy(3));const tF=tbtn('🎯','Kamera folgt der Auswahl (F)',()=>follow=!follow);
+tbtn('zoomOut','Herauszoomen',()=>zoomBy(1/3));tbtn('zoomIn','Hineinzoomen',()=>zoomBy(3));const tF=tbtn('target','Kamera folgt der Auswahl (F)',()=>follow=!follow);
 tb.appendChild(mk('i','sep'));
-tbtn('⚙️','Einstellungen (O)',()=>toggleM(setM.md));tbtn('📜','Update-Log (L)',()=>{renderLog();toggleM(logM.md)});tbtn('❔','Hilfe (H)',()=>$('help').classList.toggle('show'));
-tbtn('⛶','Vollbild',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
-tbtn('🙈','Oberfläche ausblenden (U)',()=>document.body.classList.add('hideui'));
+tbtn('settings','Einstellungen (O)',()=>toggleM(setM.md));tbtn('log','Update-Log (L)',()=>{renderLog();toggleM(logM.md)});tbtn('help','Hilfe (H)',()=>$('help').classList.toggle('show'));
+tbtn('expand','Vollbild',()=>{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()});
+tbtn('eyeOff','Oberfläche ausblenden (U)',()=>document.body.classList.add('hideui'));
 tb.appendChild(mk('span','vb','v'+VERSION));
-const _u7=ui;ui=function(){_u7();tP.textContent=paused?'▶':'⏸';tS.textContent=paused?'Pause':SP[speedI]+'×';tF.classList.toggle('on',follow)};
+const _u7=ui;ui=function(){_u7();tP.innerHTML=iconSvg(paused?'play':'pause');tP.title=paused?'Weiter (Leertaste)':'Pause (Leertaste)';tP.setAttribute('aria-label',tP.title);tS.textContent=paused?'Pause':SP[speedI]+'×';tF.classList.toggle('on',follow)};
 /* Eingabe-Fallback: Ereignisse, die nicht auf der Zeichenfläche landen (aber auch nicht auf der Oberfläche), werden an sie weitergereicht */
 const inUI=t=>t&&t.closest&&t.closest('.p,.pw,#tb,.md,#help,#tbr');
 document.addEventListener('wheel',e=>{if(e.target===cv||inUI(e.target))return;e.preventDefault();cv.dispatchEvent(new WheelEvent('wheel',{deltaY:e.deltaY,clientX:e.clientX,clientY:e.clientY,cancelable:true}))},{passive:false});
@@ -1032,7 +1081,7 @@ document.head.appendChild(st);
 
 /* --- Alle Menüabschnitte gleichzeitig sichtbar (Akkordeon entfernt) --- */
 enhance=function(){
-  [...bar.querySelectorAll('button')].forEach(b=>{const t=b.textContent;if(/^(\u23F8|\u25B6|Hilfe|Folgen)/.test(t)||/^[🔍][−+]$/.test(t))b.remove()});
+  [...bar.querySelectorAll('button')].forEach(b=>{const t=b.textContent;if(/^(Pause|Weiter|Hilfe|Folgen)/.test(t)||/^(Herauszoomen|Hineinzoomen)$/.test(t))b.remove()});
   if(slider&&slider.parentNode&&slider.parentNode.remove)slider.parentNode.remove();
   bar.querySelectorAll('h4').forEach(h=>{h.classList.remove('acc','shut');h.onclick=null;h.style.cursor='default'});
 };
@@ -1134,4 +1183,331 @@ addEventListener('resize',()=>{clearTimeout(rsT);rsT=setTimeout(()=>{
 /* --- Hilfe-Text ergänzen --- */
 $('help').insertAdjacentHTML('beforeend','<br><small>Panels lassen sich per Klick auf die Titelleiste weich ein-/aufklappen</small>');
 })();
-</script></body></html>
+</script>
+<script>
+/* ===== Teil 11: Simulationen speichern, Körper bearbeiten, Szenarien suchen, Statistiken ===== */
+const SAVE_KEY='unisim.saves';
+const savesModal=modal('Simulationen speichern und laden','save');
+const editorModal=modal('Körper bearbeiten','edit');
+const statsModal=modal('Simulationsstatistik','chart');
+
+function readSaveList(){
+  const raw=localStorage.getItem(SAVE_KEY);
+  if(!raw)return [];
+  const items=JSON.parse(raw);
+  if(!Array.isArray(items))throw new Error('Die gespeicherten Simulationen haben ein ungültiges Format.');
+  return items;
+}
+function saveBodyState(b){
+  const keys=['k','x','y','vx','vy','m','r','name','c','ring','lab','J','age','th','evo','comet','a','a0','beta','ang','dead','loss'];
+  const state={};
+  for(const key of keys)if(b[key]!==undefined)state[key]=key==='loss'&&b.loss?{...b.loss}:b[key];
+  const parentIndex=b.par?bodies.indexOf(b.par):-1;
+  const rail=b.rail?{a:b.rail.a,w:b.rail.w,ph:b.rail.ph,dir:b.rail.dir,tmp:!!b.rail.tmp,parentIndex:bodies.indexOf(b.rail.p)}:null;
+  const component=b.k==='bin'?{c1:saveBodyState(b.c1).state,c2:saveBodyState(b.c2).state}:null;
+  return{state,parentIndex,rail,component};
+}
+function createSaveData(){
+  return{
+    format:1,preset,cam:{x:cam.x,y:cam.y,z:cam.z},simT,paused,trails,grid,follow,visCol,
+    speed:SP[1],type,size,mode,trueScale,
+    bodies:bodies.map(saveBodyState)
+  };
+}
+function validBodyRecord(record,index,records){
+  if(!record||!record.state)return false;
+  const b=record.state,validComponent=part=>part&&CP[part.k]&&
+    ['x','y','vx','vy','m','r'].every(k=>Number.isFinite(part[k]))&&part.m>0&&part.r>0&&
+    typeof part.name==='string'&&typeof part.c==='string';
+  const parentValid=Number.isInteger(record.parentIndex)&&
+    (record.parentIndex===-1||(record.parentIndex>=0&&record.parentIndex<records.length&&record.parentIndex!==index));
+  const railValid=!record.rail||(Number.isInteger(record.rail.parentIndex)&&record.rail.parentIndex>=0&&
+    record.rail.parentIndex<records.length&&record.rail.parentIndex!==index&&Number.isFinite(record.rail.a)&&record.rail.a>0&&
+    Number.isFinite(record.rail.w)&&record.rail.w>=0&&Number.isFinite(record.rail.ph)&&
+    (record.rail.dir===1||record.rail.dir===-1));
+  const lossValid=!b.loss||(Number.isFinite(b.loss.m1)&&Number.isFinite(b.loss.rate)&&b.loss.m1>0&&b.loss.rate>=0);
+  return (TYPES.some(t=>t.k===b.k)||b.k==='bin')&&
+    ['x','y','vx','vy','m','r'].every(k=>Number.isFinite(b[k]))&&b.m>0&&b.r>0&&
+    typeof b.name==='string'&&b.name.length>0&&typeof b.c==='string'&&parentValid&&railValid&&lossValid&&
+    (b.k!=='bin'||(record.component&&validComponent(record.component.c1)&&validComponent(record.component.c2)&&
+      Math.abs(record.component.c1.m+record.component.c2.m-b.m)<1e-8));
+}
+function restoreSaveData(data){
+  if(!data||data.format!==1||!SC[data.preset]||!Array.isArray(data.bodies)||
+     !data.bodies.every(validBodyRecord)||
+     ![data.cam?.x,data.cam?.y,data.cam?.z,data.simT,data.speed].every(Number.isFinite)||
+     data.cam.z<=0||data.speed<=0||data.speed>500)
+    throw new Error('Diese Simulation ist beschädigt oder hat ein nicht unterstütztes Format.');
+
+  bodies=[];parts=[];rings=[];sp=[];fx=[];bl=[];shells=[];ids={};RL=[];
+  sel=null;selSet.clear();follow=!!data.follow;paused=!!data.paused;
+  trails=!!data.trails;grid=!!data.grid;visCol=!!data.visCol;
+  trueScale=data.trueScale!==false;mode=data.mode==='create'?'create':'select';
+  type=Math.max(0,Math.min(TYPES.length-1,Number.isInteger(data.type)?data.type:0));
+  size=Math.max(0,Math.min(SIZES.length-1,Number.isInteger(data.size)?data.size:1));
+  preset=data.preset;sc=SC[preset];E2=sc.eps*sc.eps;simT=Math.max(0,data.simT);
+  cam.x=data.cam.x;cam.y=data.cam.y;cam.z=Math.min(1e9,Math.max(1e-12,data.cam.z));
+  SP[1]=data.speed;speedI=1;
+  const speedSlider=$('speedSl');
+  if(speedSlider)speedSlider.value=Math.round(1000*Math.log(data.speed)/Math.log(500));
+
+  const restored=data.bodies.map(record=>{
+    const b=record.state;
+    const body=add(b.k,b.x,b.y,b.vx,b.vy,b.m,{name:b.name,r:b.r,c:b.c,ring:b.ring,lab:b.lab});
+    Object.assign(body,b,{tr:[],ax:0,ay:0});
+    if(record.component&&b.k==='bin'){
+      body.c1={...record.component.c1,tr:[]};
+      body.c2={...record.component.c2,tr:[]};
+    }
+    return body;
+  });
+  data.bodies.forEach((record,i)=>{
+    const body=restored[i];
+    if(record.parentIndex>=0&&record.parentIndex<restored.length)body.par=restored[record.parentIndex];
+    if(record.rail&&record.rail.parentIndex>=0&&record.rail.parentIndex<restored.length){
+      body.rail={a:record.rail.a,w:record.rail.w,ph:record.rail.ph,dir:record.rail.dir,
+        tmp:record.rail.tmp,p:restored[record.rail.parentIndex]};
+      RL.push(body);
+    }
+  });
+  hiMode=false;updateMoonMode();accel();ui();hud();log('Gespeicherte Simulation geladen');
+}
+function showSaveError(message){
+  const status=savesModal.c.querySelector('.feature-message');
+  if(status){status.textContent=message;status.classList.add('error')}
+}
+function renderSaveManager(message=''){
+  const c=savesModal.c;
+  c.replaceChildren();
+  const intro=mk('p','','Speichere den aktuellen Stand lokal in diesem Browser oder lade einen früheren Stand.');
+  const form=mk('form','feature-form'),label=mk('label','','Name der Simulation');
+  const name=mk('input');name.type='text';name.name='saveName';name.maxLength=50;name.required=true;
+  name.value=(SC[preset]?.n||'Simulation')+' – '+new Date().toLocaleDateString('de-DE');
+  label.appendChild(name);form.appendChild(label);
+  const saveButton=mk('button','','Aktuellen Stand speichern');saveButton.type='submit';form.appendChild(saveButton);
+  const status=mk('div','feature-message',message);status.setAttribute('role','status');
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const saveName=name.value.trim();
+    if(!saveName){showSaveError('Bitte gib einen Namen ein.');return}
+    try{
+      const entries=readSaveList(),entry={name:saveName,updatedAt:new Date().toISOString(),data:createSaveData()};
+      const existing=entries.findIndex(item=>item&&item.name===saveName);
+      if(existing>=0)entries[existing]=entry;else entries.unshift(entry);
+      localStorage.setItem(SAVE_KEY,JSON.stringify(entries));
+      renderSaveManager('Simulation gespeichert.');
+    }catch(error){showSaveError('Speichern fehlgeschlagen: '+error.message)}
+  };
+  c.append(intro,form,status);
+  const heading=mk('h3','','Gespeicherte Simulationen'),list=mk('div','save-list');
+  c.append(heading,list);
+  try{
+    for(const entry of readSaveList()){
+      if(!entry||typeof entry.name!=='string')continue;
+      const row=mk('div','save-item'),title=mk('div','save-name');
+      title.textContent=entry.name;
+      const date=mk('small','',entry.updatedAt?new Date(entry.updatedAt).toLocaleString('de-DE'):'');
+      const actions=mk('div','save-actions'),loadButton=mk('button','','Laden'),deleteButton=mk('button','','Löschen');
+      loadButton.onclick=()=>{
+        try{restoreSaveData(entry.data);savesModal.md.classList.remove('show')}
+        catch(error){showSaveError('Laden fehlgeschlagen: '+error.message)}
+      };
+      deleteButton.onclick=()=>{
+        try{
+          const entries=readSaveList().filter(item=>!item||item!==entry&&item.name!==entry.name);
+          localStorage.setItem(SAVE_KEY,JSON.stringify(entries));renderSaveManager('Simulation gelöscht.');
+        }catch(error){showSaveError('Löschen fehlgeschlagen: '+error.message)}
+      };
+      row.append(title,date);actions.append(loadButton,deleteButton);row.appendChild(actions);list.appendChild(row);
+    }
+    if(!list.children.length)list.appendChild(mk('p','empty-list','Noch keine gespeicherten Simulationen.'));
+  }catch(error){showSaveError('Gespeicherte Liste kann nicht gelesen werden: '+error.message)}
+}
+function openSaveManager(){renderSaveManager();toggleM(savesModal.md)}
+
+function openBodyEditor(){
+  if(!sel||!bodies.includes(sel)){log('Wähle zuerst einen Körper aus.');return}
+  const target=sel,c=editorModal.c;
+  c.replaceChildren();
+  const form=mk('form','feature-form');
+  const addField=(caption,key,value,unit,type='number')=>{
+    const label=mk('label','',caption+(unit?' ('+unit+')':''));
+    const input=mk('input');input.name=key;input.type=type;input.value=String(value);
+    if(type==='number')input.step='any';
+    label.appendChild(input);form.appendChild(label);return input;
+  };
+  addField('Name','name',target.name,'','text');
+  const mass=addField('Masse','mass',target.m,'Sonnenmassen');
+  const radius=addField('Radius','radius',target.r*AUKM,'km');
+  if(target.k==='bin'){mass.disabled=true;radius.disabled=true}
+  addField('Position X','x',target.x,'AU');
+  addField('Position Y','y',target.y,'AU');
+  addField('Geschwindigkeit X','vx',target.vx*KMS,'km/s');
+  addField('Geschwindigkeit Y','vy',target.vy*KMS,'km/s');
+  if(target.k==='bin')form.appendChild(mk('small','feature-note','Masse und Radius eines kompakten Doppelsystems lassen sich nicht separat bearbeiten.'));
+  const status=mk('div','feature-message');status.setAttribute('role','alert');
+  const save=mk('button','','Änderungen übernehmen');save.type='submit';
+  const cancel=mk('button','','Abbrechen');cancel.type='button';cancel.onclick=()=>editorModal.md.classList.remove('show');
+  form.append(save,cancel,status);
+  form.onsubmit=e=>{
+    e.preventDefault();
+    const values=Object.fromEntries(new FormData(form).entries());
+    const massValue=target.k==='bin'?target.m:Number(values.mass);
+    const radiusValue=target.k==='bin'?target.r:Number(values.radius);
+    const numbers=[['mass',massValue],['radius',radiusValue],...['x','y','vx','vy'].map(key=>[key,Number(values[key])])];
+    if(!values.name?.trim()||numbers.some(([,value])=>!Number.isFinite(value))||
+       numbers.some(([key,value])=>(key==='mass'||key==='radius')&&value<=0)){
+      status.textContent='Bitte gib einen Namen sowie gültige Zahlen ein. Masse und Radius müssen größer als null sein.';
+      return;
+    }
+    if(!bodies.includes(target)){status.textContent='Dieser Körper ist nicht mehr in der Simulation.';return}
+    target.name=values.name.trim();
+    if(target.k!=='bin')target.m=massValue;
+    if(target.k!=='bin')target.r=radiusValue/AUKM;
+    target.x=Number(values.x);target.y=Number(values.y);
+    target.vx=Number(values.vx)/KMS;target.vy=Number(values.vy)/KMS;
+    target.tr=[];
+    accel();ui();hud();editorModal.md.classList.remove('show');
+    log(target.name+' wurde bearbeitet');
+  };
+  c.appendChild(form);toggleM(editorModal.md);
+}
+
+function renderStatistics(){
+  const c=statsModal.c,counts=new Map();let totalMass=0,speedTotal=0,fastest=null;
+  for(const body of bodies){
+    const name=NAMES[body.k]||body.k;counts.set(name,(counts.get(name)||0)+1);
+    totalMass+=body.m;
+    const speed=Math.hypot(body.vx,body.vy);speedTotal+=speed;
+    if(!fastest||speed>fastest.speed)fastest={body,speed};
+  }
+  c.replaceChildren();
+  const summary=mk('div','stats-summary');
+  const facts=[
+    ['Körper insgesamt',String(bodies.length)],
+    ['Gesamtmasse',fM(totalMass)],
+    ['Mittlere Geschwindigkeit',bodies.length?fV(speedTotal/bodies.length):'–'],
+    ['Schnellster Körper',fastest?fastest.body.name+' · '+fV(fastest.speed):'–'],
+    ['Simulationszeit',fT(simT)]
+  ];
+  for(const [label,value] of facts){const row=mk('div','stats-fact'),k=mk('span','',label),v=mk('b','',value);row.append(k,v);summary.appendChild(row)}
+  c.appendChild(summary);
+  const heading=mk('h3','','Körper nach Typ'),list=mk('div','stats-list');
+  const max=Math.max(1,...counts.values());
+  for(const [name,count] of counts){
+    const row=mk('div','stats-row'),label=mk('span','',name),bar=mk('div','stats-meter'),fill=mk('span','');
+    fill.style.width=(100*count/max)+'%';bar.appendChild(fill);row.append(label,bar,mk('b','',String(count)));list.appendChild(row);
+  }
+  if(!counts.size)list.appendChild(mk('p','empty-list','Keine Körper in der Simulation.'));
+  c.append(heading,list);
+}
+const _hudWithStats=hud;
+hud=function(){_hudWithStats();if(statsModal.md.classList.contains('show'))renderStatistics()};
+
+const _buildWithSearch=build;
+build=function(){
+  _buildWithSearch();
+  const scenarioList=bar.querySelector('h4')?.nextElementSibling;
+  if(!scenarioList)return;
+  const label=mk('label','scenario-search','Szenarien filtern');
+  const search=mk('input');search.type='search';search.placeholder='Szenario suchen…';search.setAttribute('aria-label','Szenarien filtern');
+  label.appendChild(search);scenarioList.prepend(label);
+  search.oninput=()=>{
+    const term=search.value.trim().toLocaleLowerCase('de');
+    for(const button of scenarioList.querySelectorAll('button'))
+      button.hidden=!button.textContent.toLocaleLowerCase('de').includes(term);
+  };
+};
+build();ui();
+
+const saveButton=tbtn('save','Simulation speichern/laden',openSaveManager);
+const editButton=tbtn('edit','Ausgewählten Körper bearbeiten',openBodyEditor);
+const statsButton=tbtn('chart','Statistiken anzeigen',()=>{renderStatistics();toggleM(statsModal.md)});
+const featureBadge=tb.querySelector('.vb');
+tb.insertBefore(saveButton,featureBadge);tb.insertBefore(editButton,featureBadge);tb.insertBefore(statsButton,featureBadge);
+</script>
+<style id="responsive-polish">
+:root{--shell:#11172f;--shell-2:#090d1c;--muted:#9daacc}
+body{background:radial-gradient(circle at 70% 20%,#10172d 0,#050712 46%,#03040a 100%)}
+.p{border-color:rgba(159,181,255,.18)}
+.ico{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ph>.ico,.ph>span .ico{width:17px;height:17px;color:#a9c5ff}
+.t .ico{width:19px;height:19px;color:#a9c5ff}
+.pw .ph>span{display:inline-flex;align-items:center}
+button .ico{margin-right:5px}
+#tb button .ico{width:18px;height:18px;margin:0}
+#tbr .ico{width:20px;height:20px}
+.feature-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.feature-form label{display:flex;flex-direction:column;gap:4px;color:var(--mu);font-size:.9em}
+.feature-form input{width:100%;min-width:0;background:rgba(5,9,22,.8);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px}
+.feature-form input:disabled{opacity:.5}
+.feature-form button{min-height:36px}
+.feature-form .feature-message,.feature-note{grid-column:1/-1}
+.feature-message{min-height:1.4em;color:#9be0b3}
+.feature-message.error{color:#ff9b9b}
+.save-list,.stats-list{display:flex;flex-direction:column;gap:7px}
+.save-item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;padding:9px 0;border-bottom:1px solid var(--bd)}
+.save-name{font-weight:600;overflow-wrap:anywhere}
+.save-item small{color:var(--mu)}
+.save-actions{grid-column:2;grid-row:1/3;display:flex;gap:5px;align-items:center}
+.stats-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.stats-fact{padding:9px;border:1px solid var(--bd);border-radius:9px;display:flex;flex-direction:column;gap:3px;overflow-wrap:anywhere}
+.stats-fact span,.empty-list{color:var(--mu)}
+.stats-list{margin-top:8px}
+.stats-row{display:grid;grid-template-columns:minmax(90px,1fr) minmax(60px,2fr) 34px;gap:9px;align-items:center}
+.stats-row>span{overflow-wrap:anywhere}
+.stats-meter{height:7px;background:rgba(255,255,255,.09);border-radius:9px;overflow:hidden}
+.stats-meter span{display:block;height:100%;background:var(--ac);border-radius:inherit}
+.scenario-search{display:block;width:100%;margin:0 0 6px}
+.scenario-search input{display:block;width:100%;margin-top:4px;border:1px solid var(--bd);border-radius:8px;padding:7px 9px;background:rgba(5,9,22,.6);color:var(--tx);font:inherit}
+.scenario-search input::placeholder{color:var(--mu)}
+.scenario-search input:focus,.feature-form input:focus{outline:2px solid color-mix(in srgb,var(--ac) 65%,transparent);outline-offset:1px}
+.pw .ph{min-height:38px;letter-spacing:.01em}
+.pw>.p{box-shadow:inset 0 1px 0 rgba(255,255,255,.035)}
+#tb{max-width:calc(100vw - 16px);overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;background:rgba(12,18,38,.88);border-color:rgba(159,181,255,.24)}
+#tb button{min-width:34px;height:34px}
+#tb input[type=range]{width:clamp(90px,16vw,160px)}
+.ph b{font-size:12px}
+#bar button{min-height:30px}
+#hud{letter-spacing:.01em}
+#log div{padding:1px 0}
+.md .mb{background:linear-gradient(155deg,rgba(22,29,60,.98),rgba(8,12,27,.98))}
+.mb button{min-height:32px}
+@media (max-width:700px){
+  #tb{left:8px!important;top:calc(8px + env(safe-area-inset-top,0px))!important;transform:none!important;width:calc(100vw - 16px);max-width:none;overflow-x:auto;overflow-y:hidden;justify-content:flex-start;gap:2px;padding:5px}
+  #tb .sp{min-width:44px}
+  #tb input[type=range]{width:120px}
+  #tb .sep{display:none}
+  #tb button{flex:0 0 auto}
+  #w-hud{left:8px!important;right:8px!important;top:calc(58px + env(safe-area-inset-top,0px))!important;width:auto!important;max-height:31vh}
+  #w-hud>.p{max-height:calc(31vh - 40px);overflow:auto}
+  #w-bar{left:8px;right:auto;top:auto!important;bottom:calc(8px + env(safe-area-inset-bottom,0px));width:min(350px,calc(100vw - 16px))}
+  #w-bar #bar{max-height:38vh}
+  #w-log{display:none}
+  #w-leg{left:8px;right:8px;width:auto;bottom:calc(8px + env(safe-area-inset-bottom,0px));font-size:.78em;line-height:1.25}
+  #w-leg{display:none}
+  #help.p{width:calc(100vw - 24px);max-height:70vh;overflow:auto}
+  .md{padding:8px}
+  .mb{width:100%!important;max-height:82vh}
+  .mh{padding:10px 12px}
+  .mc{padding:10px 12px 12px}
+  .tabs{overflow-x:auto}
+  .tabs button{flex:0 0 auto}
+  .sr{align-items:flex-start}
+  .rg input[type=range]{width:110px}
+  .feature-form,.stats-summary{grid-template-columns:1fr}
+}
+@media (max-width:430px){
+  .pw .ph{min-height:36px;padding:6px 10px}
+  #w-hud{max-height:31vh}
+  #tb button[title="Einstellungen (O)"],#tb button[title="Update-Log (L)"],#tb button[title="Hilfe (H)"],#tb button[title="Vollbild"]{min-width:32px;padding-left:7px;padding-right:7px}
+  #tb .vb{display:none}
+  #w-bar #bar>div{gap:3px}
+  #w-bar #bar button{font-size:.82em}
+}
+@media (pointer:coarse){
+  #tb button,#w-bar #bar button{min-height:38px}
+  .ph{min-height:42px}
+}
+</style>
+</body></html>
