@@ -125,6 +125,19 @@
     .card-foot { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 21px; padding-top: 15px; border-top: 1px solid var(--line); color: #e3e7f1; font-size: 13px; font-weight: 750; }
     .arrow { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; color: #12151e; background: var(--accent); font-size: 20px; transition: transform .2s ease; }
     .card:hover .arrow { transform: translate(3px, -3px); }
+    .astro-actions { display: flex; align-items: center; gap: 8px; }
+    .astro-link, .astro-beta { text-decoration: none; }
+    .astro-beta {
+      padding: 7px 11px;
+      border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent);
+      border-radius: 999px;
+      color: var(--accent);
+      background: rgba(180,156,255,.08);
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .astro-beta:hover { background: color-mix(in srgb, var(--accent) 18%, transparent); }
+    .astro-beta:focus-visible, .astro-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
     footer { display: flex; justify-content: space-between; gap: 16px; padding: 19px 0 32px; border-top: 1px solid var(--line); color: #7e899d; font-size: 12px; }
     @media (max-width: 700px) {
       .shell { width: min(calc(100% - 28px), 520px); }
@@ -136,6 +149,7 @@
       .games { grid-template-columns: 1fr; margin-top: 34px; }
       .card { min-height: 320px; padding: 21px; }
       .art svg { width: 150px; }
+      .card-foot { flex-wrap: wrap; }
       footer { flex-direction: column; }
     }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; } }
@@ -181,11 +195,21 @@
           <div class="card-copy"><h2>FlightSim</h2><p>Steig ins Cockpit, meistere die Steuerung und entdecke die Welt aus der Luft.</p><div class="card-foot"><span>Ab ins Cockpit</span><span class="arrow" aria-hidden="true">↗</span></div></div>
         </a>
 
-        <a class="card astro" href="Astro/">
+        <div class="card astro">
           <div class="art" aria-hidden="true"><svg viewBox="0 0 180 150" fill="none"><ellipse cx="94" cy="78" rx="64" ry="22" transform="rotate(-18 94 78)" stroke="#aa9bf2" stroke-width="3"/><circle cx="94" cy="78" r="27" fill="#6e74bd" stroke="#d8d1ff" stroke-width="3"/><circle cx="94" cy="78" r="10" fill="#ffc978"/><circle cx="38" cy="104" r="7" fill="#9fbfff"/><circle cx="148" cy="42" r="5" fill="#e4d7ff"/><path d="M94 51V15M94 141v-36M67 78H31M157 78h-36" stroke="#8e80d8" stroke-opacity=".45" stroke-width="2"/></svg></div>
           <span class="tag">Beta · Universum · Simulation</span>
-          <div class="card-copy"><h2>Astro</h2><p>Erschaffe Sterne und Planeten, ändere Gravitationen und beobachte dein eigenes Universum in Echtzeit.</p><div class="card-foot"><span>Ins Universum starten</span><span class="arrow" aria-hidden="true">↗</span></div></div>
-        </a>
+          <div class="card-copy">
+            <h2>Astro</h2>
+            <p>Erschaffe Sterne und Planeten, ändere Gravitationen und beobachte dein eigenes Universum in Echtzeit.</p>
+            <div class="card-foot">
+              <div class="astro-actions">
+                <a class="astro-link" href="Astro/" aria-label="Ins Universum starten">Ins Universum starten</a>
+                <a class="astro-beta" href="Astro/Beta/" aria-label="Astro Beta-Version öffnen">Beta-Version</a>
+              </div>
+              <span class="arrow" aria-hidden="true">↗</span>
+            </div>
+          </div>
+        </div>
       </section>
     </main>
 
