@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10263a">
+  <title>Build a Realm · Event Admin</title>
+  <style>
+    :root { color-scheme: dark; font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background:#0b1927; color:#e7f2f7; }
+    * { box-sizing:border-box; }
+    body { min-height:100vh; margin:0; background:radial-gradient(ellipse at 18% 0%,rgba(31,128,95,.3),transparent 42%),radial-gradient(ellipse at 95% 80%,rgba(56,112,151,.25),transparent 40%),#0b1927; }
+    button { font:inherit; }
+    .page { width:min(940px,calc(100% - 32px)); margin:0 auto; padding:56px 0 42px; }
+    .eyebrow { color:#89d6bd; font-size:11px; font-weight:800; letter-spacing:2.4px; text-transform:uppercase; }
+    h1 { margin:10px 0 8px; font-size:clamp(32px,6vw,54px); line-height:1.04; letter-spacing:-1.6px; }
+    .intro { max-width:650px; color:#aabfce; line-height:1.6; }
+    .glass { border:1px solid rgba(180,218,226,.14); border-radius:20px; background:rgba(17,38,56,.82); box-shadow:0 24px 70px rgba(0,0,0,.26); backdrop-filter:blur(16px); }
+    .auth-card { margin-top:30px; padding:24px; display:flex; align-items:center; justify-content:space-between; gap:18px; }
+    .auth-title { font-weight:800; }
+    .auth-sub { margin-top:5px; color:#93aebe; font-size:13px; overflow-wrap:anywhere; }
+    .btn { border:1px solid rgba(168,211,219,.22); border-radius:11px; padding:11px 16px; background:#1c3e55; color:#eaf7fa; font-weight:800; cursor:pointer; transition:.18s ease; }
+    .btn:hover:not(:disabled) { transform:translateY(-1px); border-color:#83cbb3; background:#265b58; }
+    .btn:disabled { opacity:.45; cursor:not-allowed; }
+    .events { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin-top:18px; }
+    .event { position:relative; min-height:270px; padding:24px; overflow:hidden; }
+    .event::after { position:absolute; right:-25px; bottom:-62px; font-size:190px; line-height:1; opacity:.07; pointer-events:none; }
+    .event.halloween::after { content:"🎃"; }
+    .event.christmas::after { content:"🎄"; }
+    .event h2 { margin:9px 0 7px; font-size:24px; }
+    .event p { min-height:48px; margin:0; color:#aabfce; font-size:13px; line-height:1.55; }
+    .event-status { display:flex; align-items:center; gap:9px; margin:23px 0 18px; color:#adc3d0; font-size:13px; font-weight:700; }
+    .dot { width:9px; height:9px; border-radius:50%; background:#78909c; box-shadow:0 0 12px currentColor; }
+    .event[data-enabled="true"] .dot { background:#5de0a5; color:#5de0a5; }
+    .event[data-enabled="false"] .dot { background:#8395a1; color:#8395a1; }
+    .event[data-enabled="true"] .event-state { color:#72e1ad; }
+    .event[data-enabled="false"] .event-state { color:#aabfce; }
+    .event .btn { position:relative; z-index:1; min-width:190px; }
+    .event[data-enabled="true"] .btn { border-color:rgba(234,117,117,.3); background:rgba(116,40,52,.35); color:#ffb1b1; }
+    .event[data-enabled="true"] .btn:hover:not(:disabled) { background:rgba(145,48,55,.6); }
+    .event[data-enabled="false"] .btn { border-color:rgba(113,216,173,.34); background:rgba(29,128,82,.28); color:#a6f1cc; }
+    .message { min-height:24px; margin-top:18px; color:#9cb7c4; font-size:13px; line-height:1.5; }
+    .message.error { color:#ff9b9b; }
+    .footer { margin-top:28px; color:#76909f; font-size:12px; line-height:1.6; }
+    [hidden] { display:none !important; }
+    @media (max-width:680px) { .page { padding-top:34px; } .auth-card { align-items:flex-start; flex-direction:column; } .events { grid-template-columns:1fr; } .event { min-height:245px; } .event p { min-height:0; } }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; } }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <div class="eyebrow">Build a Realm · Live Control</div>
+    <h1>Event-Verwaltung</h1>
+    <p class="intro">Schalte Halloween und das Winter-Event zentral für alle Spieler an oder aus. Änderungen werden live synchronisiert und sofort im Spiel übernommen.</p>
+
+    <section class="glass auth-card" aria-live="polite">
+      <div>
+        <div class="auth-title" id="authTitle">Admin-Anmeldung erforderlich</div>
+        <div class="auth-sub" id="authSub">Melde dich mit dem freigeschalteten Google-Konto an.</div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" id="loginBtn">Mit Google anmelden</button>
+        <button class="btn" id="logoutBtn" hidden>Abmelden</button>
+      </div>
+    </section>
+
+    <section class="events" id="eventControls" hidden>
+      <article class="glass event halloween" id="halloweenCard" data-enabled="false">
+        <div class="eyebrow">Saison-Event · 01</div>
+        <h2>Halloween</h2>
+        <p>Herbstliche Welt, Candy-Währung, Event-Gebäude und Halloween-Dekorationen.</p>
+        <div class="event-status"><span class="dot"></span><span class="event-state" id="halloweenState">Wird geladen…</span></div>
+        <button class="btn" id="halloweenToggle" disabled>Wird geladen…</button>
+      </article>
+      <article class="glass event christmas" id="christmasCard" data-enabled="false">
+        <div class="eyebrow">Saison-Event · 02</div>
+        <h2>Weihnachten</h2>
+        <p>Schneefall, Winterdorf, Geschenke, Tagesbelohnung, Geschenk-Drops und heilende Schneemänner.</p>
+        <div class="event-status"><span class="dot"></span><span class="event-state" id="christmasState">Wird geladen…</span></div>
+        <button class="btn" id="christmasToggle" disabled>Wird geladen…</button>
+      </article>
+    </section>
+
+    <div class="message" id="message" role="status"></div>
+    <p class="footer">Die Firebase-Regeln müssen dieselbe E-Mail-Allowlist serverseitig prüfen. Die Anmeldung allein oder eine Prüfung nur im Browser schützt die Datenbank nicht.</p>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+    import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signOut } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+    import { getDatabase, ref, set, onValue } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+    const firebaseConfig = {
+      apiKey: 'AIzaSyCy7BHQ04daaUViCJZ6q4MQjPgI_lztLnk',
+      authDomain: 'build-realm.firebaseapp.com',
+      projectId: 'build-realm',
+      storageBucket: 'build-realm.firebasestorage.app',
+      messagingSenderId: '178474064555',
+      appId: '1:178474064555:web:bc88c8cb41c5b3bbd5b5ee',
+      measurementId: 'G-QX9MPZ75FH',
+      databaseURL: 'https://build-realm-default-rtdb.europe-west1.firebasedatabase.app/'
+    };
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+    const $ = id => document.getElementById(id);
+    const ADMIN_EMAILS = new Set([
+      'lzhenwei.dev@gmail.com',
+      'lzwgt159@gmail.com',
+      'lzhenwei76@gmail.com'
+    ]);
+    const events = {
+      halloween: { card: 'halloweenCard', status: 'halloweenState', button: 'halloweenToggle', title: 'Halloween' },
+      christmas: { card: 'christmasCard', status: 'christmasState', button: 'christmasToggle', title: 'Weihnachten' }
+    };
+    let activeUser = null;
+    let admin = false;
+    let eventData = { halloween: {}, christmas: {} };
+    let stopListeners = [];
+
+    function showMessage(text, error = false) {
+      $('message').textContent = text;
+      $('message').classList.toggle('error', error);
+    }
+
+    function renderEvent(name) {
+      const event = events[name];
+      const enabled = eventData[name].enabled === true;
+      $(event.card).dataset.enabled = String(enabled);
+      $(event.status).textContent = enabled ? 'Aktiv · Änderungen werden live verteilt' : 'Inaktiv';
+      const button = $(event.button);
+      button.textContent = enabled ? `${event.title}-Event ausschalten` : `${event.title}-Event einschalten`;
+      button.disabled = !admin;
+    }
+
+    function stopEventListeners() {
+      stopListeners.forEach(stop => stop());
+      stopListeners = [];
+    }
+
+    function listenForEvents() {
+      stopEventListeners();
+      for (const name of Object.keys(events)) {
+        const eventRef = ref(db, `config/${name}`);
+        const unsubscribe = onValue(eventRef, snapshot => {
+          eventData[name] = snapshot.val() || {};
+          renderEvent(name);
+        }, error => showMessage(`Live-Status für ${events[name].title} konnte nicht geladen werden: ${error.message}`, true));
+        stopListeners.push(unsubscribe);
+      }
+    }
+
+    async function setEventEnabled(name) {
+      if (!activeUser || !admin) {
+        showMessage('Keine Admin-Berechtigung. Änderung wurde nicht gespeichert.', true);
+        return;
+      }
+      const enabled = eventData[name].enabled !== true;
+      const button = $(events[name].button);
+      button.disabled = true;
+      showMessage(`${events[name].title}-Event wird ${enabled ? 'aktiviert' : 'beendet'}…`);
+      try {
+        await set(ref(db, `config/${name}`), {
+          enabled,
+          startedAt: enabled ? Date.now() : (eventData[name].startedAt || 0),
+          updatedAt: Date.now(),
+          updatedBy: activeUser.uid
+        });
+        showMessage(`${events[name].title}-Event wurde ${enabled ? 'aktiviert' : 'beendet'}.`);
+      } catch (error) {
+        showMessage(`Speichern fehlgeschlagen: ${error.message}. Prüfe die Firebase-Datenbankregeln.`, true);
+      } finally {
+        button.disabled = !admin;
+      }
+    }
+
+    $('loginBtn').addEventListener('click', async () => {
+      $('loginBtn').disabled = true;
+      showMessage('Google-Anmeldung wird geöffnet…');
+      try {
+        await signInWithPopup(auth, new GoogleAuthProvider());
+      } catch (error) {
+        showMessage(`Anmeldung fehlgeschlagen: ${error.message}`, true);
+      } finally {
+        $('loginBtn').disabled = false;
+      }
+    });
+    $('logoutBtn').addEventListener('click', async () => {
+      try {
+        await signOut(auth);
+        showMessage('Du wurdest abgemeldet.');
+      } catch (error) {
+        showMessage(`Abmelden fehlgeschlagen: ${error.message}`, true);
+      }
+    });
+    $('halloweenToggle').addEventListener('click', () => setEventEnabled('halloween'));
+    $('christmasToggle').addEventListener('click', () => setEventEnabled('christmas'));
+    onAuthStateChanged(auth, async user => {
+      stopEventListeners();
+      activeUser = user;
+      admin = false;
+      $('eventControls').hidden = true;
+      $('loginBtn').hidden = !!user;
+      $('logoutBtn').hidden = !user;
+      $('authTitle').textContent = user ? 'Berechtigung wird geprüft…' : 'Admin-Anmeldung erforderlich';
+      $('authSub').textContent = user ? `${user.email || 'Google-Konto'}` : 'Melde dich mit einem freigeschalteten Google-Konto an.';
+      if (!user) return;
+
+      const email = (user.email || '').trim().toLowerCase();
+      if (!user.emailVerified || !ADMIN_EMAILS.has(email)) {
+        $('authTitle').textContent = 'Kein Admin-Zugriff';
+        showMessage('Sie haben keine Admin-Berechtigung.', true);
+        return;
+      }
+
+      admin = true;
+      $('authTitle').textContent = 'Admin-Zugriff aktiv';
+      $('eventControls').hidden = false;
+      showMessage('Verbunden. Event-Status wird live aus Firebase geladen.');
+      listenForEvents();
+    });
+  </script>
+</body>
+</html>
