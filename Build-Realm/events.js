@@ -6,6 +6,7 @@
 import {
   BUILDINGS,
   HALLOWEEN_BUILDINGS,
+  CHRISTMAS_BUILDINGS,
   ICONS,
   RARITIES,
   BASE_STATS,
@@ -16,6 +17,13 @@ import {
 
 /* ============ HALLOWEEN STATE ============ */
 export const HALLOWEEN_STATE = {
+  enabled: false,
+  startedAt: 0,
+  introSeen: false,
+  loadedFromServer: false
+};
+
+export const CHRISTMAS_STATE = {
   enabled: false,
   startedAt: 0,
   introSeen: false,
@@ -385,14 +393,15 @@ export function startHalloweenListener(firebase, currentUser, deps) {
   onValue(ref(firebase.db, 'config/halloween'), (snap) => {
     const data = snap.val() || {};
     const wasEnabled = HALLOWEEN_STATE.enabled;
+    const isInitial = !HALLOWEEN_STATE.loadedFromServer;
     HALLOWEEN_STATE.enabled = data.enabled === true;
     HALLOWEEN_STATE.startedAt = data.startedAt || 0;
     HALLOWEEN_STATE.loadedFromServer = true;
-    if (wasEnabled !== HALLOWEEN_STATE.enabled) {
+    if (wasEnabled !== HALLOWEEN_STATE.enabled || isInitial) {
       if (deps && deps.applyHalloweenState) deps.applyHalloweenState();
-      if (HALLOWEEN_STATE.enabled && currentUser) {
+      if (wasEnabled !== HALLOWEEN_STATE.enabled && HALLOWEEN_STATE.enabled && currentUser) {
         if (deps && deps.notify) deps.notify('🎃 Halloween Event aktiviert!', false, true);
-      } else if (!HALLOWEEN_STATE.enabled && currentUser) {
+      } else if (wasEnabled !== HALLOWEEN_STATE.enabled && !HALLOWEEN_STATE.enabled && currentUser) {
         if (deps && deps.notify) deps.notify('Halloween Event beendet. Candy & Gebäude bleiben erhalten.', false, true);
       }
     }
@@ -455,4 +464,195 @@ export function computeOfflineCandy(offlineSeconds, state) {
   if (candyPerMin <= 0) return 0;
   const cappedMin = Math.min(offlineSeconds / 60, 60 * 8);
   return Math.floor(candyPerMin * cappedMin);
+}
+
+/* ============ CHRISTMAS EVENT ============ */
+let presentAccumulator = 0;
+
+export function getPresentBoostMultiplier(state) {
+  let multiplier = 1;
+  state.buildings.forEach(building => {
+    if (building.construction) return;
+    const def = CHRISTMAS_BUILDINGS[building.type];
+    if (def?.presentBoost) multiplier += def.presentBoost[building.level - 1] || 0;
+  });
+  return multiplier;
+}
+
+export function getTotalPresentsPerMinute(state) {
+  let total = 0;
+  state.buildings.forEach(building => {
+    if (building.construction) return;
+    const def = CHRISTMAS_BUILDINGS[building.type];
+    if (def?.presentsPerLevel) total += def.presentsPerLevel[building.level - 1] || 0;
+  });
+  return Math.floor(total * getPresentBoostMultiplier(state));
+}
+
+export function christmasTick(dt, state, deps) {
+  if (!CHRISTMAS_STATE.enabled) return;
+  presentAccumulator += dt;
+  while (presentAccumulator >= 60) {
+    presentAccumulator -= 60;
+    const gain = 2 + getTotalPresentsPerMinute(state);
+    state.presents = (state.presents || 0) + gain;
+    if (deps?.showPresentFloat) deps.showPresentFloat(gain);
+    if (deps?.writeLocalCache) deps.writeLocalCache();
+  }
+}
+
+export function christmasBuildingTick(state, deps) {
+  if (!CHRISTMAS_STATE.enabled || !deps?.soldierUnits) return;
+  const now = Date.now();
+  state.buildings.forEach(building => {
+    if (building.construction || building.type !== 'snowmanFort') return;
+    if (now - (building._lastSnowmanHeal || 0) < 1000) return;
+    building._lastSnowmanHeal = now;
+    const def = CHRISTMAS_BUILDINGS.snowmanFort;
+    const heal = def.healPerSecond[building.level - 1] || 0;
+    const size = def.size * 48;
+    const cx = building.x + size / 2, cy = building.y + size / 2;
+    deps.soldierUnits.forEach(soldier => {
+      if (soldier.side !== 'friendly' || soldier.hp >= soldier.maxHp) return;
+      if (Math.hypot(soldier.x - cx, soldier.y - cy) > 220) return;
+      const restored = Math.min(heal, soldier.maxHp - soldier.hp);
+      soldier.hp += restored;
+      if (deps.showFloatText) deps.showFloatText(soldier.x, soldier.y - 28, `+${restored}`, '#8de8ff');
+    });
+  });
+}
+
+export function tryChristmasGiftDropOnDeath(dead, state, deps) {
+  if (!CHRISTMAS_STATE.enabled || dead.side !== 'enemy') return;
+  const gain = 15 + Math.floor(Math.random() * 36);
+  state.presents = (state.presents || 0) + gain;
+  if (deps?.showPresentFloat) deps.showPresentFloat(gain);
+  if (deps?.writeLocalCache) deps.writeLocalCache();
+}
+
+export function giveChristmasStartBonus(state, deps) {
+  if (!CHRISTMAS_STATE.enabled || CHRISTMAS_STATE.introSeen) return 0;
+  const bonus = 500;
+  state.presents = (state.presents || 0) + bonus;
+  CHRISTMAS_STATE.introSeen = true;
+  if (deps?.notify) deps.notify(`🎁 Weihnachtsgeschenk: +${bonus} Geschenke!`, false, true);
+  if (deps?.showPresentFloat) deps.showPresentFloat(bonus);
+  return bonus;
+}
+
+export function checkChristmasDailyBonus(state, deps) {
+  if (!CHRISTMAS_STATE.enabled) return 0;
+  const today = new Date().toISOString().slice(0, 10);
+  if (state.christmasDailyDate === today) return 0;
+  const bonus = 250;
+  state.christmasDailyDate = today;
+  state.presents = (state.presents || 0) + bonus;
+  if (deps?.notify) deps.notify(`🎄 Tagesgeschenk: +${bonus} Geschenke!`, false, true);
+  if (deps?.showPresentFloat) deps.showPresentFloat(bonus);
+  if (deps?.writeLocalCache) deps.writeLocalCache();
+  return bonus;
+}
+
+export function computeOfflinePresents(offlineSeconds, state) {
+  if (!CHRISTMAS_STATE.enabled) return 0;
+  const cappedMinutes = Math.min(offlineSeconds / 60, 60 * 8);
+  return Math.floor((2 + getTotalPresentsPerMinute(state)) * cappedMinutes);
+}
+
+export function applyChristmasState(state, deps) {
+  const hasChristmasBuildings = state.buildings.some(b => CHRISTMAS_BUILDINGS[b.type]?.isChristmas);
+  const presentChip = document.getElementById('presentChip');
+  const christmasTab = document.getElementById('christmasTab');
+  document.body.classList.toggle('christmas-active', CHRISTMAS_STATE.enabled);
+  if (presentChip) presentChip.style.display = CHRISTMAS_STATE.enabled || hasChristmasBuildings ? 'flex' : 'none';
+  if (christmasTab) christmasTab.style.display = CHRISTMAS_STATE.enabled ? '' : 'none';
+
+  if (CHRISTMAS_STATE.enabled) {
+    buildChristmasDecorations(deps?.worldEl);
+  } else {
+    if (state.activeTab === 'christmas') {
+      state.activeTab = 'all';
+      document.querySelectorAll('.tab-btn').forEach(button => button.classList.toggle('active', button.dataset.cat === 'all'));
+    }
+    document.querySelectorAll('.christmas-deco').forEach(el => el.remove());
+  }
+  if (deps?.updateUI) deps.updateUI();
+  if (deps?.renderBuildingList) deps.renderBuildingList();
+  markChristmasBuildings(state);
+}
+
+export function markChristmasBuildings(state) {
+  state.buildings.forEach(building => {
+    if (!building.el || !CHRISTMAS_BUILDINGS[building.type]) return;
+    let badge = building.el.querySelector('.christmas-badge');
+    if (!badge) {
+      badge = document.createElement('div');
+      badge.className = 'christmas-badge';
+      badge.textContent = '🎄';
+      building.el.appendChild(badge);
+    }
+    let banner = building.el.querySelector('.christmas-disabled-banner');
+    if (!CHRISTMAS_STATE.enabled && !banner) {
+      banner = document.createElement('div');
+      banner.className = 'christmas-disabled-banner';
+      banner.textContent = 'EVENT AUS';
+      building.el.appendChild(banner);
+    } else if (CHRISTMAS_STATE.enabled && banner) {
+      banner.remove();
+    }
+  });
+}
+
+export function buildChristmasDecorations(worldEl) {
+  if (!worldEl) return;
+  document.querySelectorAll('.christmas-deco').forEach(el => el.remove());
+  if (!CHRISTMAS_STATE.enabled) return;
+  const worldSize = 60000;
+  for (let i = 0; i < 90; i++) {
+    const tree = document.createElement('div');
+    tree.className = 'christmas-deco';
+    const size = 25 + Math.random() * 22;
+    tree.innerHTML = `<svg viewBox="0 0 32 42" width="${size}" height="${size * 1.3}"><ellipse cx="16" cy="39" rx="11" ry="2" fill="rgba(30,55,80,.2)"/><path d="M16 3 6 19h6L4 30h8l-3 7h14l-3-7h8l-8-11h6z" fill="#176b4a" stroke="#0d5038" stroke-width="1"/><circle cx="13" cy="20" r="1.5" fill="#e84a5f"/><circle cx="20" cy="29" r="1.5" fill="#f3d16b"/><path d="M9 35h14" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>`;
+    tree.style.left = `${Math.random() * worldSize}px`;
+    tree.style.top = `${Math.random() * worldSize}px`;
+    worldEl.appendChild(tree);
+  }
+}
+
+export function startChristmasListener(firebase, currentUser, deps) {
+  if (!firebase) return;
+  const { ref, onValue } = firebase;
+  onValue(ref(firebase.db, 'config/christmas'), snap => {
+    const data = snap.val() || {};
+    const wasEnabled = CHRISTMAS_STATE.enabled;
+    const isInitial = !CHRISTMAS_STATE.loadedFromServer;
+    CHRISTMAS_STATE.enabled = data.enabled === true;
+    CHRISTMAS_STATE.startedAt = data.startedAt || 0;
+    CHRISTMAS_STATE.loadedFromServer = true;
+    if (wasEnabled !== CHRISTMAS_STATE.enabled || isInitial) {
+      if (deps?.applyChristmasState) deps.applyChristmasState();
+      if (wasEnabled !== CHRISTMAS_STATE.enabled && currentUser && deps?.notify) {
+        deps.notify(CHRISTMAS_STATE.enabled ? '🎄 Weihnachts-Event ist gestartet!' : '🎄 Weihnachts-Event beendet. Geschenke und Gebäude bleiben erhalten.', false, true);
+      }
+    }
+    if (CHRISTMAS_STATE.enabled && currentUser && !CHRISTMAS_STATE.introSeen) {
+      setTimeout(() => {
+        const intro = document.getElementById('christmasIntro');
+        if (intro) intro.classList.add('show');
+      }, 1200);
+    }
+  });
+}
+
+export function extendChristmasSaveData(data, state) {
+  data.presents = Math.floor(state.presents || 0);
+  data.christmasSeen = CHRISTMAS_STATE.introSeen;
+  data.christmasDailyDate = state.christmasDailyDate || '';
+  return data;
+}
+
+export function extendChristmasLoadData(data, state) {
+  state.presents = Number(data.presents) || 0;
+  state.christmasDailyDate = data.christmasDailyDate || '';
+  CHRISTMAS_STATE.introSeen = data.christmasSeen === true;
 }
