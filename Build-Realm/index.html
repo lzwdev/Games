@@ -78,6 +78,7 @@
   #game.visible { display: block; }
   #map { position: absolute; inset: 0; overflow: hidden; cursor: grab; background: #cfe3b8; touch-action: none; }
   #map.dragging { cursor: grabbing; } #map.placing { cursor: crosshair; } #map.selling { cursor: not-allowed; } #map.attacking { cursor: crosshair; }
+  #terrainCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; }
   #world { position: absolute; top: 0; left: 0; transform-origin: 0 0; width: 60000px; height: 60000px; pointer-events: none; z-index: 5; }
   #grid { position: absolute; inset: 0; background-image: linear-gradient(rgba(60,100,60,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(60,100,60,0.06) 1px, transparent 1px); background-size: 48px 48px; }
   .terrain-patch { position: absolute; border-radius: 50%; pointer-events: none; }
@@ -365,7 +366,7 @@
   .ef-item.leave { background: #f5f5f5; color: #6b7d99; }
   .ef-item.attack { background: #ffebee; color: #c62828; }
   .ef-item.defend { background: #fff8e1; color: #8d6e63; }
-  .ef-item .ef-time { font-size: 9.5px; opacity: 0.7; margin-left: 4px; }
+  .ef-item .ef-time { display: inline-block; font-size: 10px; opacity: 0.72; margin-left: 7px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   #onlineList { position: absolute; top: 74px; right: 346px; z-index: 62; width: 260px; max-height: 400px; background: #ffffff; border: 1px solid #bcd0ec; border-radius: 14px; box-shadow: 0 12px 40px rgba(40,70,120,0.25); display: none; flex-direction: column; overflow: hidden; transition: right 0.35s; }
   #onlineList.show { display: flex; }
   #onlineList.docked-right { right: 12px; }
@@ -642,7 +643,7 @@
 </div>
 
 <div id="game">
-  <div id="map"><div id="world"><div id="grid"></div></div></div>
+  <div id="map"><canvas id="terrainCanvas"></canvas><div id="world"><div id="grid"></div></div></div>
   <canvas id="unitCanvas"></canvas>
   <canvas id="particleCanvas"></canvas>
   <div id="placeGhost"></div>
@@ -1458,50 +1459,29 @@ function getTowerStats(type, level) {
 }
 
 const worldEl = document.getElementById('world');
+const terrainPatches = [], terrainPonds = [], terrainTrees = [], terrainRocks = [];
+let terrainRenderPending = false;
 function buildTerrain() {
   const colors = ['#b8d99a', '#a8cd88', '#c6e0a8', '#9fc47f', '#b0d490', '#cfe4ae', '#a4c97f'];
-  for (let i = 0; i < 640; i++) {
-    const p = document.createElement('div');
-    p.className = 'terrain-patch';
+  for (let i = 0; i < 1800; i++) {
     const sz = 120 + Math.random() * 700;
-    p.style.width = sz + 'px'; p.style.height = sz + 'px';
-    p.style.left = Math.random() * WORLD_SIZE + 'px';
-    p.style.top = Math.random() * WORLD_SIZE + 'px';
-    p.style.background = colors[Math.floor(Math.random()*colors.length)];
-    p.style.opacity = 0.20 + Math.random()*0.25;
-    p.style.filter = 'blur(2px)';
-    worldEl.appendChild(p);
+    terrainPatches.push({
+      x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, size: sz,
+      color: colors[Math.floor(Math.random() * colors.length)],
+      opacity: 0.20 + Math.random() * 0.25
+    });
   }
-  for (let i = 0; i < 30; i++) {
-    const w = document.createElement('div');
-    w.className = 'terrain-patch';
+  for (let i = 0; i < 40; i++) {
     const szW = 250 + Math.random() * 500, szH = 150 + Math.random() * 400;
-    w.style.width = szW + 'px'; w.style.height = szH + 'px';
-    w.style.left = Math.random() * WORLD_SIZE + 'px';
-    w.style.top = Math.random() * WORLD_SIZE + 'px';
-    w.style.background = 'radial-gradient(ellipse at center, #7fb8d8 0%, #5a9ac4 60%, #4a7fa0 100%)';
-    w.style.opacity = 0.85; w.style.borderRadius = '50%'; w.style.filter = 'blur(3px)';
-    worldEl.appendChild(w);
+    terrainPonds.push({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, width: szW, height: szH });
   }
-  for (let i = 0; i < 720; i++) {
-    const t = document.createElement('div');
-    t.className = 'tree-deco';
+  for (let i = 0; i < 1600; i++) {
     const size = 22 + Math.random() * 12, hue = 100 + Math.random() * 30;
-    t.innerHTML = `<svg viewBox="0 0 30 40" width="${size}" height="${size*1.3}"><ellipse cx="15" cy="36" rx="10" ry="2" fill="rgba(0,0,0,0.25)"/><rect x="13" y="26" width="4" height="12" fill="#6d4c41"/><circle cx="15" cy="18" r="11" fill="hsl(${hue},42%,38%)"/><circle cx="9" cy="22" r="7" fill="hsl(${hue},48%,46%)"/><circle cx="21" cy="22" r="7" fill="hsl(${hue},38%,32%)"/><circle cx="15" cy="14" r="5" fill="hsl(${hue},55%,50%)"/></svg>`;
-    t.style.left = Math.random() * WORLD_SIZE + 'px';
-    t.style.top = Math.random() * WORLD_SIZE + 'px';
-    t.style.opacity = 0.85;
-    worldEl.appendChild(t);
+    terrainTrees.push({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, size, hue });
   }
-  for (let i = 0; i < 220; i++) {
-    const r = document.createElement('div');
-    r.className = 'rock-deco';
+  for (let i = 0; i < 500; i++) {
     const size = 18 + Math.random() * 14;
-    r.innerHTML = `<svg viewBox="0 0 30 24" width="${size}" height="${size*0.8}"><ellipse cx="15" cy="22" rx="12" ry="2" fill="rgba(0,0,0,0.2)"/><path d="M2 22 L6 10 L14 14 L20 6 L28 22 Z" fill="#b0bec5" stroke="#607d8b" stroke-width="1.2"/><path d="M6 10 L10 14 L8 12 Z" fill="#cfd8dc" opacity="0.7"/></svg>`;
-    r.style.left = Math.random() * WORLD_SIZE + 'px';
-    r.style.top = Math.random() * WORLD_SIZE + 'px';
-    r.style.opacity = 0.7;
-    worldEl.appendChild(r);
+    terrainRocks.push({ x: Math.random() * WORLD_SIZE, y: Math.random() * WORLD_SIZE, size });
   }
 }
 
@@ -1534,6 +1514,7 @@ let dragMoved = false;
 function applyTransform() {
   worldEl.style.transform = `translate(${state.camX}px, ${state.camY}px) scale(${state.zoom})`;
   updateMinimapView();
+  scheduleTerrainRender();
 }
 mapEl.addEventListener('mousedown', (e) => {
   if (e.button !== 0) { if (e.button === 2) { cancelPlacing(); cancelAttack(); } return; }
@@ -2776,15 +2757,106 @@ function formatPlaytime(sec) { sec = Math.max(0, Math.floor(sec)); const h = Mat
 /* ============ CANVAS RENDER ============ */
 const unitCanvas = document.getElementById('unitCanvas');
 const particleCanvas = document.getElementById('particleCanvas');
+const terrainCanvas = document.getElementById('terrainCanvas');
 const unitCtx = unitCanvas.getContext('2d');
 const partCtx = particleCanvas.getContext('2d');
+const terrainCtx = terrainCanvas.getContext('2d');
+
+function scheduleTerrainRender() {
+  if (terrainRenderPending) return;
+  terrainRenderPending = true;
+  requestAnimationFrame(() => {
+    terrainRenderPending = false;
+    renderTerrain();
+  });
+}
+
+function renderTerrain() {
+  const width = mapEl.clientWidth, height = mapEl.clientHeight;
+  if (!width || !height) return;
+  terrainCtx.clearRect(0, 0, width, height);
+  const zoom = state.zoom, camX = state.camX, camY = state.camY;
+  const left = -camX / zoom, top = -camY / zoom;
+  const right = left + width / zoom, bottom = top + height / zoom;
+  const visible = (x, y, w, h) => x + w >= left && x <= right && y + h >= top && y <= bottom;
+
+  terrainCtx.save();
+  terrainCtx.translate(camX, camY);
+  terrainCtx.scale(zoom, zoom);
+  terrainCtx.filter = 'blur(2px)';
+  for (const patch of terrainPatches) {
+    if (!visible(patch.x, patch.y, patch.size, patch.size)) continue;
+    terrainCtx.globalAlpha = patch.opacity;
+    terrainCtx.fillStyle = patch.color;
+    terrainCtx.beginPath();
+    terrainCtx.ellipse(patch.x + patch.size / 2, patch.y + patch.size / 2, patch.size / 2, patch.size / 2, 0, 0, Math.PI * 2);
+    terrainCtx.fill();
+  }
+  terrainCtx.filter = 'blur(3px)';
+  terrainCtx.globalAlpha = 0.85;
+  for (const pond of terrainPonds) {
+    if (!visible(pond.x, pond.y, pond.width, pond.height)) continue;
+    terrainCtx.save();
+    terrainCtx.translate(pond.x + pond.width / 2, pond.y + pond.height / 2);
+    terrainCtx.scale(pond.width / 2, pond.height / 2);
+    const gradient = terrainCtx.createRadialGradient(0, 0, 0, 0, 0, 1);
+    gradient.addColorStop(0, '#7fb8d8');
+    gradient.addColorStop(0.6, '#5a9ac4');
+    gradient.addColorStop(1, '#4a7fa0');
+    terrainCtx.fillStyle = gradient;
+    terrainCtx.beginPath();
+    terrainCtx.arc(0, 0, 1, 0, Math.PI * 2);
+    terrainCtx.fill();
+    terrainCtx.restore();
+  }
+  terrainCtx.filter = 'none';
+  terrainCtx.globalAlpha = 0.85;
+  for (const tree of terrainTrees) {
+    const size = tree.size, scale = size / 30, drawWidth = size, drawHeight = size * 1.3;
+    if (!visible(tree.x, tree.y, drawWidth, drawHeight)) continue;
+    terrainCtx.save();
+    terrainCtx.translate(tree.x, tree.y);
+    terrainCtx.scale(scale, scale);
+    terrainCtx.fillStyle = 'rgba(0,0,0,0.25)';
+    terrainCtx.beginPath(); terrainCtx.ellipse(15, 36, 10, 2, 0, 0, Math.PI * 2); terrainCtx.fill();
+    terrainCtx.fillStyle = '#6d4c41'; terrainCtx.fillRect(13, 26, 4, 12);
+    terrainCtx.fillStyle = `hsl(${tree.hue},42%,38%)`;
+    terrainCtx.beginPath(); terrainCtx.arc(15, 18, 11, 0, Math.PI * 2); terrainCtx.fill();
+    terrainCtx.fillStyle = `hsl(${tree.hue},48%,46%)`;
+    terrainCtx.beginPath(); terrainCtx.arc(9, 22, 7, 0, Math.PI * 2); terrainCtx.fill();
+    terrainCtx.fillStyle = `hsl(${tree.hue},38%,32%)`;
+    terrainCtx.beginPath(); terrainCtx.arc(21, 22, 7, 0, Math.PI * 2); terrainCtx.fill();
+    terrainCtx.fillStyle = `hsl(${tree.hue},55%,50%)`;
+    terrainCtx.beginPath(); terrainCtx.arc(15, 14, 5, 0, Math.PI * 2); terrainCtx.fill();
+    terrainCtx.restore();
+  }
+  terrainCtx.globalAlpha = 0.7;
+  for (const rock of terrainRocks) {
+    const scale = rock.size / 30, drawWidth = rock.size, drawHeight = rock.size * 0.8;
+    if (!visible(rock.x, rock.y, drawWidth, drawHeight)) continue;
+    terrainCtx.save();
+    terrainCtx.translate(rock.x, rock.y);
+    terrainCtx.scale(scale, scale);
+    terrainCtx.fillStyle = 'rgba(0,0,0,0.2)';
+    terrainCtx.beginPath(); terrainCtx.ellipse(15, 22, 12, 2, 0, 0, Math.PI * 2); terrainCtx.fill();
+    terrainCtx.beginPath(); terrainCtx.moveTo(2, 22); terrainCtx.lineTo(6, 10); terrainCtx.lineTo(14, 14); terrainCtx.lineTo(20, 6); terrainCtx.lineTo(28, 22); terrainCtx.closePath();
+    terrainCtx.fillStyle = '#b0bec5'; terrainCtx.fill();
+    terrainCtx.strokeStyle = '#607d8b'; terrainCtx.lineWidth = 1.2; terrainCtx.stroke();
+    terrainCtx.beginPath(); terrainCtx.moveTo(6, 10); terrainCtx.lineTo(10, 14); terrainCtx.lineTo(8, 12); terrainCtx.closePath();
+    terrainCtx.fillStyle = 'rgba(207,216,220,0.7)'; terrainCtx.fill();
+    terrainCtx.restore();
+  }
+  terrainCtx.restore();
+}
 
 function resizeCanvases() {
   const dpr = window.devicePixelRatio || 1;
   const w = mapEl.clientWidth, h = mapEl.clientHeight;
-  [unitCanvas, particleCanvas].forEach(c => { c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px'; });
+  [unitCanvas, particleCanvas, terrainCanvas].forEach(c => { c.width = w * dpr; c.height = h * dpr; c.style.width = w + 'px'; c.style.height = h + 'px'; });
   unitCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   partCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  terrainCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  renderTerrain();
 }
 
 function drawCardSoldier(ctx, sx, sy, scale, facing, fighting, animTime, type, rarity, side, hpPct) {
@@ -2868,7 +2940,7 @@ function ctx_drawHpBar(ctx, x, y, w, h, pct, isFriendly) {
   ctx.strokeRect(left - 1, top - 1, w + 2, h + 2);
 }
 function renderUnits(now) {
-  unitCtx.clearRect(0, 0, unitCanvas.width, unitCanvas.height);
+  unitCtx.clearRect(0, 0, unitCanvas.clientWidth, unitCanvas.clientHeight);
   const z = state.zoom, cx = state.camX, cy = state.camY;
   const viewW = unitCanvas.clientWidth, viewH = unitCanvas.clientHeight;
   const worldLeft = -cx / z, worldTop = -cy / z;
@@ -2902,9 +2974,15 @@ function renderUnits(now) {
     });
   });
 }
+let particlesRenderedLastFrame = false;
 function renderParticles(now) {
-  partCtx.clearRect(0, 0, particleCanvas.width, particleCanvas.height);
-  if (!settings.showSmoke) return;
+  if (!settings.showSmoke || smokeParticles.length === 0) {
+    if (particlesRenderedLastFrame) partCtx.clearRect(0, 0, particleCanvas.clientWidth, particleCanvas.clientHeight);
+    particlesRenderedLastFrame = false;
+    return;
+  }
+  particlesRenderedLastFrame = true;
+  partCtx.clearRect(0, 0, particleCanvas.clientWidth, particleCanvas.clientHeight);
   const z = state.zoom, cx = state.camX, cy = state.camY;
   function toScreen(wx, wy) { return { x: wx * z + cx, y: wy * z + cy }; }
   for (const p of smokeParticles) {
@@ -3100,12 +3178,31 @@ function startEventsListener() {
   const { ref, onValue, query, limitToLast } = firebase;
   onValue(query(ref(firebase.db, 'events'), limitToLast(50)), (snap) => {
     const data = snap.val() || {};
-    const items = Object.values(data).sort((a,b) => a.ts - b.ts);
+    const items = Object.entries(data).map(([key, event]) => {
+      const rawTs = event && event.ts;
+      const parsedTs = typeof rawTs === 'number' ? rawTs
+        : typeof rawTs === 'string' && rawTs.trim() !== '' ? Number(rawTs)
+        : NaN;
+      const ts = Number.isFinite(parsedTs) && parsedTs > 0
+        ? parsedTs
+        : typeof rawTs === 'string' ? Date.parse(rawTs) : NaN;
+      const date = Number.isFinite(ts) ? new Date(ts) : null;
+      return { key, event: event || {}, ts: date && Number.isFinite(date.getTime()) ? date.getTime() : null };
+    }).sort((a, b) => {
+      if (a.ts !== null && b.ts !== null && a.ts !== b.ts) return a.ts - b.ts;
+      if (a.ts !== null && b.ts === null) return -1;
+      if (a.ts === null && b.ts !== null) return 1;
+      return a.key.localeCompare(b.key);
+    });
     const body = document.getElementById('efBody');
     if (items.length === 0) { body.innerHTML = '<div class="ef-item info">Waiting for events…</div>'; return; }
-    body.innerHTML = items.slice(-20).map(e => {
-      const time = new Date(e.ts).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
-      return `<div class="ef-item ${e.type}">${escapeHtml(e.text)}<span class="ef-time">${time}</span></div>`;
+    body.innerHTML = items.slice(-20).map(({ event, ts }) => {
+      const date = ts === null ? 'Datum unbekannt' : new Intl.DateTimeFormat('de-DE', {
+        dateStyle: 'medium',
+        timeStyle: 'short'
+      }).format(ts);
+      const type = ['info', 'join', 'leave', 'attack', 'defend'].includes(event.type) ? event.type : 'info';
+      return `<div class="ef-item ${type}">${escapeHtml(event.text || '')}<time class="ef-time"${ts === null ? '' : ` datetime="${new Date(ts).toISOString()}"`}>${date}</time></div>`;
     }).join('');
     body.scrollTop = body.scrollHeight;
   });
