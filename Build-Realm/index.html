@@ -511,6 +511,38 @@
   .halloween-deco.spider-web { opacity: 0.35; animation: none; }
   .halloween-deco.tombstone { animation: none; }
   .halloween-deco.fog-patch { border-radius: 50%; background: radial-gradient(circle, rgba(180,120,200,0.25), transparent 70%); animation: hxFogMove 15s linear infinite; }
+  body.christmas-active #map { background: #d7e8ef !important; }
+  body.christmas-active #grid { background-image: linear-gradient(rgba(67,112,137,0.12) 1px, transparent 1px), linear-gradient(90deg, rgba(67,112,137,0.12) 1px, transparent 1px) !important; }
+  body.christmas-active #topbar, body.christmas-active #bottombar, body.christmas-active #rightPanel { background: rgba(235,247,252,0.96) !important; border-color: #b6d5e2 !important; }
+  body.christmas-active .logo-small { color: #15583f !important; }
+  body.christmas-active .logo-small .txt-accent { background: linear-gradient(90deg,#bd3038,#21855a) !important; -webkit-background-clip: text; background-clip: text; }
+  body.christmas-active .btn { background: #e9f5f8; border-color: #b6d5e2; color: #25566b; }
+  body.christmas-active .res { background: #f5fbfd; border-color: #c7dfe8; }
+  body.christmas-active .res .val, body.christmas-active .panel-head { color: #15583f; }
+  body.christmas-active .bcard { background: #f4fbfc; border-color: #c7dfe8; }
+  body.christmas-active .bcard .name { color: #15583f; }
+  body.christmas-active .tab-btn.active { background: #dceff2; color: #15583f; }
+  #christmasOverlay { position: fixed; inset: 0; z-index: 31; pointer-events: none; opacity: 0; transition: opacity 1s; overflow: hidden; }
+  body.christmas-active #christmasOverlay { opacity: 1; }
+  #christmasOverlay::before, #christmasOverlay::after { content: ''; position: absolute; inset: -100% 0 0; background-image: radial-gradient(3px 3px at 20px 30px,rgba(255,255,255,.95) 50%,transparent 55%),radial-gradient(2px 2px at 100px 120px,rgba(255,255,255,.8) 50%,transparent 55%),radial-gradient(2.5px 2.5px at 180px 70px,rgba(255,255,255,.9) 50%,transparent 55%); background-size: 220px 220px; animation: snowFall 16s linear infinite; }
+  #christmasOverlay::after { background-size: 310px 310px; opacity: .65; animation-duration: 24s; animation-delay: -10s; transform: translateX(40px); }
+  @keyframes snowFall { to { transform: translate3d(-20px,100vh,0); } }
+  .christmas-deco { position: absolute; z-index: 3; pointer-events: none; opacity: .92; filter: drop-shadow(0 2px 2px rgba(37,76,95,.2)); }
+  .christmas-chip { display:flex; align-items:center; gap:6px; padding:5px 11px; border:1px solid #b6d5e2; border-radius:9px; background:linear-gradient(135deg,#f3fbff,#dceff2); color:#15583f; font-size:12px; font-weight:800; white-space:nowrap; box-shadow:0 0 12px rgba(162,215,232,.5); }
+  .christmas-chip svg { width:16px; height:16px; }
+  .bcard.christmas-card { background:linear-gradient(135deg,#eff9fb,#dceff2); border:1.5px solid #8fc5d3; box-shadow:0 0 18px rgba(95,183,199,.16) inset; }
+  .bcard.christmas-card .name { color:#15583f !important; }
+  .bcard.christmas-card .cost { color:#a82432; }
+  .christmas-badge { position:absolute; top:-8px; right:-8px; z-index:20; padding:2px 7px; border:1.5px solid #fff; border-radius:8px; background:linear-gradient(135deg,#1d8052,#b83232); color:#fff; font-size:10px; font-weight:900; pointer-events:none; }
+  .christmas-disabled-banner { position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); z-index:21; padding:3px 8px; border:1px solid #8fbac9; border-radius:6px; background:rgba(22,57,72,.92); color:#d5edf4; font-size:9px; font-weight:800; white-space:nowrap; pointer-events:none; }
+  #christmasIntro { position:fixed; inset:0; z-index:100001; display:none; align-items:center; justify-content:center; padding:20px; overflow-y:auto; background:radial-gradient(ellipse at 50% 35%,rgba(20,83,65,.95),rgba(9,28,40,.98)); backdrop-filter:blur(10px); }
+  #christmasIntro.show { display:flex; }
+  .cx-box { width:min(560px,94vw); max-height:92vh; overflow-y:auto; padding:30px; border:2px solid #9ed5d2; border-radius:22px; background:linear-gradient(145deg,#f8fdff,#dceff2); color:#204555; text-align:center; box-shadow:0 25px 90px rgba(4,28,37,.55); animation:hiPopIn .5s; }
+  .cx-tree { font-size:68px; filter:drop-shadow(0 0 18px rgba(119,222,193,.55)); animation:hiFloat 3s infinite; }
+  .cx-title { margin:4px 0 8px; color:#15583f; font-size:28px; font-weight:900; letter-spacing:1px; }
+  .cx-copy { margin-bottom:18px; color:#4c7180; font-size:13px; font-weight:600; line-height:1.6; }
+  .cx-list { margin:0 0 20px; padding:15px 20px; border:1px solid #bddce3; border-radius:14px; background:#fff; text-align:left; font-size:13px; line-height:1.8; }
+  .cx-claim { padding:13px 28px; border:0; border-radius:11px; background:linear-gradient(135deg,#1d8052,#bd3038); color:#fff; font-family:inherit; font-size:14px; font-weight:800; cursor:pointer; box-shadow:0 7px 20px rgba(29,128,82,.28); }
 
   /* MOBILE */
   #mobileMenuBtn, #mobileMenuOverlay { display: none; }
@@ -621,6 +653,7 @@
     <div class="user-chip"><svg viewBox="0 0 24 24" fill="none" stroke="#2f6fd0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v2"/></svg><span id="userChipName">—</span></div>
     <div class="gem-chip"><svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="gemGradTop" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e0c4ff"/><stop offset="50%" stop-color="#a87ee0"/><stop offset="100%" stop-color="#5a2a9a"/></linearGradient></defs><path d="M6 3 L18 3 L22 9 L12 22 L2 9 Z" fill="url(#gemGradTop)" stroke="#3a1a6a" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="gemTopCount">0</span></div>
     <div class="candy-chip" id="candyChip" title="Halloween Candy" style="display:none;"><svg viewBox="0 0 24 24" fill="none"><defs><linearGradient id="candyGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#ffd6a5"/><stop offset="50%" stop-color="#ffb347"/><stop offset="100%" stop-color="#d68a20"/></linearGradient></defs><path d="M8 8 L4 4 L6 8 L4 12 L8 8 Z" fill="url(#candyGrad)" stroke="#a05a00" stroke-width="1.2" stroke-linejoin="round"/><path d="M16 8 L20 4 L18 8 L20 12 L16 8 Z" fill="url(#candyGrad)" stroke="#a05a00" stroke-width="1.2" stroke-linejoin="round"/><rect x="8" y="7" width="8" height="10" rx="1.5" fill="url(#candyGrad)" stroke="#a05a00" stroke-width="1.2"/></svg><span id="candyTopCount">0</span></div>
+    <div class="christmas-chip" id="presentChip" title="Weihnachtsgeschenke" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="#a82432" stroke-width="1.8"><path d="M4 10h16v11H4zM3 7h18v4H3zM12 7v14"/><path d="M12 7C7 7 6 2 9 2c2 0 3 3 3 5Zm0 0c5 0 6-5 3-5-2 0-3 3-3 5Z" fill="#d94b55"/></svg><span id="presentTopCount">0</span></div>
     <div class="online-counter"><div class="pulse"></div><span id="onlineCount">1 online</span></div>
     <div class="res-group" id="resGroup"></div>
   </div>
@@ -653,6 +686,7 @@
       <button class="tab-btn" data-cat="military">Mil</button>
       <button class="tab-btn" data-cat="special">Spec</button>
       <button class="tab-btn" data-cat="halloween" id="halloweenTab" style="display:none;">🎃</button>
+      <button class="tab-btn" data-cat="christmas" id="christmasTab" style="display:none;">🎄</button>
     </div>
     <div id="buildingList"></div>
   </div>
@@ -688,6 +722,7 @@
   <div id="settingsModal"><div class="sm-box"><div class="sm-title"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#2f6fd0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/></svg>Settings</div><div class="sm-row"><div class="sm-label">Rauch anzeigen<small>Zeigt Schornstein-Rauch bei Gebäuden</small></div><button class="sm-toggle on" id="smToggleSmoke"></button></div><div class="sm-row"><div class="sm-label">Smooth<small>Weiche Animationen</small></div><button class="sm-toggle on" id="smToggleSmooth"></button></div><div class="sm-actions"><button class="btn sm-close" id="smClose">Schließen</button></div></div></div>
 
   <div id="halloweenOverlay"><div class="hx-vignette"></div><div class="hx-moon"></div><div class="hx-fog"></div><div class="hx-bat" style="top:15%;">🦇</div><div class="hx-bat" style="top:25%;animation-delay:-4s;">🦇</div><div class="hx-bat" style="top:35%;animation-delay:-8s;">🦇</div></div>
+  <div id="christmasOverlay" aria-hidden="true"></div>
 
   <button id="mobileMenuBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg></button>
 
@@ -706,6 +741,7 @@
     <button class="mm-item" id="mmZoomIn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/><path d="M11 8v6M8 11h6"/></svg><span>Zoom +</span></button>
     <button class="mm-item" id="mmZoomOut"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/><path d="M8 11h6"/></svg><span>Zoom −</span></button>
     <button class="mm-item" id="mmCandy" style="display:none;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 8 L4 4 L6 8 L4 12 L8 8 Z M16 8 L20 4 L18 8 L20 12 L16 8 Z"/><rect x="8" y="7" width="8" height="10" rx="1.5"/></svg><span>Candy</span><span class="soldier-count" id="mmCandyCount" data-count="0">0</span></button>
+    <button class="mm-item" id="mmPresents" style="display:none;"><span>🎁</span><span>Geschenke</span><span class="soldier-count" id="mmPresentCount">0</span></button>
     <button class="mm-item" id="mmLogout"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg><span>Logout</span></button>
   </div></div></div>
 
@@ -721,6 +757,20 @@
       <div class="hi-item"><span class="hi-emoji">⚡</span><div>Candy, Gebäude und Soldaten <b>bleiben erhalten</b> — auch wenn das Event aus ist!</div></div>
     </div>
     <button class="hi-btn" id="hiConfirm"><span>🎃</span>Los geht's!</button>
+  </div></div>
+  <div id="christmasIntro"><div class="cx-box">
+    <div class="cx-tree">🎄</div>
+    <div class="cx-title">Winterzauber im Realm</div>
+    <div class="cx-copy">Der erste Schnee ist gefallen! Sammle Geschenke, baue dein Winterdorf und teile die festliche Stimmung mit deinem Realm.</div>
+    <div class="cx-list">
+      <div>🎁 <b>500 Startgeschenke</b> zum Start des Events</div>
+      <div>📅 <b>250 Tagesgeschenke</b> für deinen täglichen Besuch</div>
+      <div>🏭 Baue Werkstätten, Lebkuchenhäuser und ein Rentier-Gehege</div>
+      <div>❄️ Schnee fällt, Winterbäume schmücken die Karte</div>
+      <div>🛡️ Schneemann-Wachen heilen verbündete Soldaten</div>
+      <div>⚔️ Besiegte Gegner lassen zusätzliche Geschenke fallen</div>
+    </div>
+    <button class="cx-claim" id="cxConfirm">🎁 Startgeschenk abholen</button>
   </div></div>
 </div>
 
@@ -798,7 +848,7 @@ import { getAuth, GoogleAuthProvider, signInWithPopup, onAuthStateChanged, signO
 
 import {
   RARITIES, BASE_STATS, SOLDIER_TYPES, ICONS,
-  BUILDINGS, HALLOWEEN_BUILDINGS,
+  BUILDINGS, HALLOWEEN_BUILDINGS, CHRISTMAS_BUILDINGS,
   buildingSVG, getCost, getUpgradeCost, getHalloweenUpgradeCost, getResourceCost, getBuildTime, getMaxHp,
   getCardStats, rarityPalette, soldierIconSVG
 } from './buildings.js';
@@ -810,7 +860,12 @@ import {
   prePassPumpkinExplode, giveStartBonus, checkDailyBonus,
   applyHalloweenState, markHalloweenBuildings, buildHalloweenDecorations,
   startHalloweenListener, showHalloweenIntro, setupHalloweenIntroButton,
-  extendSaveData, extendLoadData, computeOfflineCandy
+  extendSaveData, extendLoadData, computeOfflineCandy,
+  CHRISTMAS_STATE, getTotalPresentsPerMinute, getPresentBoostMultiplier,
+  christmasTick, christmasBuildingTick, tryChristmasGiftDropOnDeath,
+  giveChristmasStartBonus, checkChristmasDailyBonus, computeOfflinePresents,
+  applyChristmasState, markChristmasBuildings, buildChristmasDecorations,
+  startChristmasListener, extendChristmasSaveData, extendChristmasLoadData
 } from './events.js';
 
 const firebaseConfig = {
@@ -836,7 +891,7 @@ window.dispatchEvent(new Event('firebase-ready'));
 <script type="module">
 import {
   RARITIES, BASE_STATS, SOLDIER_TYPES, ICONS,
-  BUILDINGS, HALLOWEEN_BUILDINGS,
+  BUILDINGS, HALLOWEEN_BUILDINGS, CHRISTMAS_BUILDINGS,
   buildingSVG, getCost, getUpgradeCost, getHalloweenUpgradeCost, getResourceCost, getBuildTime, getMaxHp,
   getCardStats, rarityPalette, soldierIconSVG
 } from './buildings.js';
@@ -847,7 +902,12 @@ import {
   prePassPumpkinExplode, giveStartBonus, checkDailyBonus,
   applyHalloweenState, markHalloweenBuildings,
   startHalloweenListener, showHalloweenIntro, setupHalloweenIntroButton,
-  extendSaveData, extendLoadData, computeOfflineCandy
+  extendSaveData, extendLoadData, computeOfflineCandy,
+  CHRISTMAS_STATE, getTotalPresentsPerMinute, getPresentBoostMultiplier,
+  christmasTick, christmasBuildingTick, tryChristmasGiftDropOnDeath,
+  giveChristmasStartBonus, checkChristmasDailyBonus, computeOfflinePresents,
+  applyChristmasState, markChristmasBuildings, buildChristmasDecorations,
+  startChristmasListener, extendChristmasSaveData, extendChristmasLoadData
 } from './events.js';
 
 /* =========================================================
@@ -855,7 +915,11 @@ import {
    ========================================================= */
 
 // Alle Gebäude zusammengeführt für UI
-const ALL_BUILDINGS = { ...BUILDINGS, ...HALLOWEEN_BUILDINGS };
+const ALL_BUILDINGS = { ...BUILDINGS, ...HALLOWEEN_BUILDINGS, ...CHRISTMAS_BUILDINGS };
+const isEventBuilding = def => !!(def?.isHalloween || def?.isChristmas);
+const eventCurrency = def => def?.isChristmas
+  ? { key: 'presents', costKey: 'presentCost', label: 'Geschenke', icon: '🎁', active: CHRISTMAS_STATE.enabled }
+  : { key: 'candy', costKey: 'candyCost', label: 'Candy', icon: '🍬', active: HALLOWEEN_STATE.enabled };
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Shift') e.preventDefault(); }, { passive: false });
 document.addEventListener('selectstart', (e) => {
@@ -905,7 +969,7 @@ function buildSaveData() {
       stationedAmount: b._stationedAmount || 0
     }))
   };
-  return extendSaveData(data, state);
+  return extendChristmasSaveData(extendSaveData(data, state), state);
 }
 function writeLocalCache() {
   if (!ACTIVE_HWID || !currentUser) return;
@@ -1345,7 +1409,7 @@ const WORLD_SIZE = 60000;
 function getMaxBuilds() { return 3 + Math.floor((state.level - 1) / 5); }
 const state = {
   money: 5000, gold: 500, food: 300, wood: 500, stone: 400,
-  gems: 0, candy: 0,
+  gems: 0, candy: 0, presents: 0, christmasDailyDate: '',
   population: 5, populationCap: 10, workers: 5, workersNeeded: 0,
   soldiers: 3, soldierCap: 6, happiness: 100,
   level: 1, xp: 0, xpNeeded: 100,
@@ -1396,7 +1460,7 @@ function getTowerStats(type, level) {
 const worldEl = document.getElementById('world');
 function buildTerrain() {
   const colors = ['#b8d99a', '#a8cd88', '#c6e0a8', '#9fc47f', '#b0d490', '#cfe4ae', '#a4c97f'];
-  for (let i = 0; i < 1800; i++) {
+  for (let i = 0; i < 640; i++) {
     const p = document.createElement('div');
     p.className = 'terrain-patch';
     const sz = 120 + Math.random() * 700;
@@ -1408,7 +1472,7 @@ function buildTerrain() {
     p.style.filter = 'blur(2px)';
     worldEl.appendChild(p);
   }
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 30; i++) {
     const w = document.createElement('div');
     w.className = 'terrain-patch';
     const szW = 250 + Math.random() * 500, szH = 150 + Math.random() * 400;
@@ -1419,7 +1483,7 @@ function buildTerrain() {
     w.style.opacity = 0.85; w.style.borderRadius = '50%'; w.style.filter = 'blur(3px)';
     worldEl.appendChild(w);
   }
-  for (let i = 0; i < 1600; i++) {
+  for (let i = 0; i < 720; i++) {
     const t = document.createElement('div');
     t.className = 'tree-deco';
     const size = 22 + Math.random() * 12, hue = 100 + Math.random() * 30;
@@ -1429,7 +1493,7 @@ function buildTerrain() {
     t.style.opacity = 0.85;
     worldEl.appendChild(t);
   }
-  for (let i = 0; i < 500; i++) {
+  for (let i = 0; i < 220; i++) {
     const r = document.createElement('div');
     r.className = 'rock-deco';
     const size = 18 + Math.random() * 14;
@@ -1520,7 +1584,7 @@ mapEl.addEventListener('click', (e) => {
     }
     if (hit) {
       const def = ALL_BUILDINGS[hit.type];
-      const refund = def.isHalloween ? Math.floor((def.candyCost||0) * 0.5 * hit.level) + ' 🍬' : getSellValue(hit).toLocaleString('en-US') + ' money';
+      const refund = isEventBuilding(def) ? Math.floor(((def.candyCost || def.presentCost) || 0) * 0.5 * hit.level) + ` ${eventCurrency(def).icon}` : getSellValue(hit).toLocaleString('en-US') + ' money';
       if (confirm(`Sell "${def.name}" (Level ${hit.level})?\n\nRefund: ${refund}`)) sellBuilding(hit);
     }
     return;
@@ -1588,10 +1652,11 @@ document.getElementById('cipClose').onclick = hideCardInfoPopup;
 function startPlacing(type) {
   const def = ALL_BUILDINGS[type];
   if (!def) return;
-  if (def.isHalloween) {
-    if (!HALLOWEEN_STATE.enabled) { notify('🎃 Halloween Event ist nicht aktiv!', true); return; }
-    const candyCost = def.candyCost || 0;
-    if ((state.candy || 0) < candyCost) { notify(`Nicht genug Candy! (${candyCost} 🍬 benötigt)`, true); return; }
+  if (isEventBuilding(def)) {
+    const currency = eventCurrency(def);
+    if (!currency.active) { notify(`${currency.icon} Das Event ist nicht aktiv!`, true); return; }
+    const cost = def[currency.costKey] || 0;
+    if ((state[currency.key] || 0) < cost) { notify(`Nicht genug ${currency.label}! (${cost} ${currency.icon} benötigt)`, true); return; }
     if (countActiveBuilds() >= getMaxBuilds()) { notify(`Zu viele Bauarbeiter! (Max ${getMaxBuilds()})`, true); return; }
     state.placing = type;
     ghost.style.display = 'block';
@@ -1601,7 +1666,7 @@ function startPlacing(type) {
     if (card) card.classList.add('active');
     const banner = document.getElementById('placeBanner');
     document.getElementById('pbIcon').innerHTML = ICONS[def.icon] || '';
-    document.getElementById('pbName').textContent = `Place ${def.name} (${candyCost} 🍬)`;
+    document.getElementById('pbName').textContent = `Place ${def.name} (${cost} ${currency.icon})`;
     banner.classList.add('show');
     return;
   }
@@ -1665,12 +1730,14 @@ function placeBuilding(e) {
   const size = def.size * TILE;
   const x = w.x - size / 2, y = w.y - size / 2;
 
-  if (def.isHalloween) {
+  if (isEventBuilding(def)) {
     if (countActiveBuilds() >= getMaxBuilds()) { notify('Zu viele Bauarbeiter!', true); cancelPlacing(); return; }
     if (checkPlacementCollision(x, y, size)) { notify('Platz ist belegt!', true); return; }
-    const candyCost = def.candyCost || 0;
-    if ((state.candy || 0) < candyCost) { notify('Nicht genug Candy!', true); return; }
-    state.candy -= candyCost;
+    const currency = eventCurrency(def);
+    if (!currency.active) { notify('Das Event ist inzwischen beendet!', true); cancelPlacing(); return; }
+    const cost = def[currency.costKey] || 0;
+    if ((state[currency.key] || 0) < cost) { notify(`Nicht genug ${currency.label}!`, true); return; }
+    state[currency.key] -= cost;
     const bt = getBuildTime(state.placing, 0);
     const maxHp = getMaxHp(state.placing, 1);
     const b = { id: state.nextId++, type: state.placing, x, y, level: 1, construction: true, constructionStart: Date.now(), constructionDuration: bt * 1000, _pendingConstructionDuration: bt * 1000, constructionWaitingForBuilders: false, hp: maxHp, maxHp, ownerHwid: ACTIVE_HWID, ownerName: currentUser.username, lastTowerShot: 0 };
@@ -1678,7 +1745,7 @@ function placeBuilding(e) {
     createBuildingEl(b, false, currentUser.username);
     addXP(20);
     updateUI(); updateMinimapBuildings(); renderBuildingList();
-    notify(`🎃 ${def.name} wird gebaut!`, false, true);
+    notify(`${currency.icon} ${def.name} wird gebaut!`, false, true);
     cancelPlacing();
     writeLocalCache(); scheduleSave();
     return;
@@ -1731,14 +1798,15 @@ function createBuildingEl(b, isEnemy, ownerName) {
   dmgOverlay.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30,20 L38,45 L28,55 L40,75" stroke="#1a1a1a" stroke-width="1.8" fill="none" opacity="0.7"/><path d="M65,30 L58,50 L70,62 L62,80" stroke="#1a1a1a" stroke-width="1.5" fill="none" opacity="0.6"/></svg>`;
   el.appendChild(dmgOverlay);
   b._dmgOverlay = dmgOverlay;
-  if (def.isHalloween) {
+  if (def.isHalloween || def.isChristmas) {
     const hwBadge = document.createElement('div');
-    hwBadge.className = 'halloween-badge';
-    hwBadge.textContent = '🎃';
+    hwBadge.className = def.isChristmas ? 'christmas-badge' : 'halloween-badge';
+    hwBadge.textContent = def.isChristmas ? '🎄' : '🎃';
     el.appendChild(hwBadge);
-    if (!HALLOWEEN_STATE.enabled) {
+    const currency = eventCurrency(def);
+    if (!currency.active) {
       const dis = document.createElement('div');
-      dis.className = 'halloween-disabled-banner';
+      dis.className = def.isChristmas ? 'christmas-disabled-banner' : 'halloween-disabled-banner';
       dis.textContent = 'EVENT AUS';
       el.appendChild(dis);
     }
@@ -1796,14 +1864,14 @@ function refreshBuildingEl(b) {
   dmgOverlay.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30,20 L38,45 L28,55 L40,75" stroke="#1a1a1a" stroke-width="1.8" fill="none" opacity="0.7"/><path d="M65,30 L58,50 L70,62 L62,80" stroke="#1a1a1a" stroke-width="1.5" fill="none" opacity="0.6"/></svg>`;
   b.el.appendChild(dmgOverlay);
   b._dmgOverlay = dmgOverlay;
-  if (def.isHalloween) {
+  if (def.isHalloween || def.isChristmas) {
     const hwBadge = document.createElement('div');
-    hwBadge.className = 'halloween-badge';
-    hwBadge.textContent = '🎃';
+    hwBadge.className = def.isChristmas ? 'christmas-badge' : 'halloween-badge';
+    hwBadge.textContent = def.isChristmas ? '🎄' : '🎃';
     b.el.appendChild(hwBadge);
-    if (!HALLOWEEN_STATE.enabled) {
+    if (!eventCurrency(def).active) {
       const dis = document.createElement('div');
-      dis.className = 'halloween-disabled-banner';
+      dis.className = def.isChristmas ? 'christmas-disabled-banner' : 'halloween-disabled-banner';
       dis.textContent = 'EVENT AUS';
       b.el.appendChild(dis);
     }
@@ -1884,7 +1952,8 @@ function showDetailPanel(b) {
   document.getElementById('dpName').textContent = def.name;
   document.getElementById('dpLevel').textContent = b.construction ? (b.constructionWaitingForBuilders ? 'Waiting for builders…' : 'Under construction…') : `Level ${b.level} / ${def.maxLevel}`;
   let bodyHTML = `<div class="dp-desc">${def.desc}</div>`;
-  if (def.isHalloween) {
+  if (isEventBuilding(def)) {
+    const currency = eventCurrency(def);
     if (b.construction) {
       const now = Date.now();
       const progress = Math.min(1, (now - b.constructionStart) / b.constructionDuration);
@@ -1892,20 +1961,23 @@ function showDetailPanel(b) {
       bodyHTML += `<div class="dp-progress-box"><div class="lbl">Construction</div><div class="dp-progress-bar"><div class="dp-progress-fill" style="width:${progress*100}%"></div></div><div class="dp-progress-time">${formatTime(remaining)} remaining</div></div>`;
     } else {
       let statsHTML = `<div class="dp-stat"><span class="k">Boost</span><span class="v good">${def.boost || 'Special'}</span></div>`;
-      if (def.candyPerLevel) statsHTML += `<div class="dp-stat"><span class="k">Candy/min</span><span class="v good">+${def.candyPerLevel[b.level-1]}</span></div>`;
+      const eventProduction = def.candyPerLevel || def.presentsPerLevel;
+      if (eventProduction) statsHTML += `<div class="dp-stat"><span class="k">${currency.label}/min</span><span class="v good">+${eventProduction[b.level-1]}</span></div>`;
       if (def.curseAura) statsHTML += `<div class="dp-stat"><span class="k">Curse Aura</span><span class="v good">${def.curseAura[b.level-1]}/s</span></div>`;
       if (def.skeletonSpawn) statsHTML += `<div class="dp-stat"><span class="k">Skeletons spawn</span><span class="v good">${def.skeletonSpawn[b.level-1]}</span></div>`;
       if (def.fearAura) statsHTML += `<div class="dp-stat"><span class="k">Fear Aura</span><span class="v good">-${Math.round(def.fearAura[b.level-1]*100)}% dmg</span></div>`;
-      if (def.candyBoost) statsHTML += `<div class="dp-stat"><span class="k">Candy Boost</span><span class="v good">+${Math.round(def.candyBoost[b.level-1]*100)}%</span></div>`;
+      if (def.candyBoost || def.presentBoost) statsHTML += `<div class="dp-stat"><span class="k">${currency.label} Boost</span><span class="v good">+${Math.round(((def.candyBoost || def.presentBoost)[b.level-1] || 0)*100)}%</span></div>`;
       if (def.allBoost) statsHTML += `<div class="dp-stat"><span class="k">Global Boost</span><span class="v good">+${Math.round(def.allBoost[b.level-1]*100)}%</span></div>`;
+      if (def.globalBonusPerLevel) statsHTML += `<div class="dp-stat"><span class="k">Realm Production</span><span class="v good">+${Math.round(def.globalBonusPerLevel[b.level-1]*100)}%</span></div>`;
+      if (def.healPerSecond) statsHTML += `<div class="dp-stat"><span class="k">Troop Healing</span><span class="v good">+${def.healPerSecond[b.level-1]} HP/s</span></div>`;
       statsHTML += `<div class="dp-stat"><span class="k">HP</span><span class="v">${b.hp || 100} / ${b.maxHp || 100}</span></div>`;
       bodyHTML += statsHTML;
     }
     if (b.level < def.maxLevel) {
-      const candyCost = getHalloweenUpgradeCost(b);
-      bodyHTML += `<div class="dp-upgrade-box" style="background: linear-gradient(135deg, #2a1530, #3a1a4a); border-color: #8a4a9a;"><div class="dp-up-title" style="color:#ffb347;">🎃 Upgrade to Level ${b.level+1}</div><div class="dp-up-row"><span style="color:#b89ac4;">🍬 Candy</span><span class="v" style="color:#ffb347;font-weight:900;">${candyCost.toLocaleString('en-US')}</span></div><div class="dp-up-row"><span style="color:#b89ac4;">Your Candy</span><span class="v" style="color:${(state.candy||0) >= candyCost ? '#4caf50' : '#e53935'};font-weight:900;">${Math.floor(state.candy||0).toLocaleString('en-US')}</span></div></div>`;
+      const eventCost = getHalloweenUpgradeCost(b);
+      bodyHTML += `<div class="dp-upgrade-box"><div class="dp-up-title">${def.isChristmas ? '🎄' : '🎃'} Upgrade to Level ${b.level+1}</div><div class="dp-up-row"><span>${currency.icon} ${currency.label}</span><span class="v cost">${eventCost.toLocaleString('en-US')}</span></div><div class="dp-up-row"><span>Your ${currency.label}</span><span class="v ${((state[currency.key]||0) >= eventCost) ? 'good' : 'bad'}">${Math.floor(state[currency.key]||0).toLocaleString('en-US')}</span></div></div>`;
     } else {
-      bodyHTML += `<div class="dp-upgrade-box" style="text-align:center;color:#ffb347;font-weight:800;">🎃 Max Level (3) erreicht</div>`;
+      bodyHTML += `<div class="dp-upgrade-box" style="text-align:center;font-weight:800;">${def.isChristmas ? '🎄' : '🎃'} Max Level erreicht</div>`;
     }
   } else {
     if (b.construction) {
@@ -2013,13 +2085,10 @@ function showDetailPanel(b) {
     const upBtn = document.createElement('button');
     upBtn.className = 'btn btn-primary';
     const cost = getUpgradeCost(b);
-    if (def.isHalloween) {
-      upBtn.innerHTML = `🎃 Upgrade (${cost} 🍬)`;
-      upBtn.style.background = 'linear-gradient(135deg, #ff6b00, #ffb347)';
-      upBtn.style.borderColor = '#d68a20';
-      upBtn.style.color = '#2a1500';
-      // Nur disablen wenn zu wenig Candy — NICHT wenn Event aus ist
-      if ((state.candy || 0) < cost) { upBtn.disabled = true; upBtn.style.opacity = '0.5'; }
+    if (isEventBuilding(def)) {
+      const currency = eventCurrency(def);
+      upBtn.textContent = `${def.isChristmas ? '🎄' : '🎃'} Upgrade (${cost} ${currency.icon})`;
+      if ((state[currency.key] || 0) < cost) { upBtn.disabled = true; upBtn.style.opacity = '0.5'; }
     } else {
       upBtn.textContent = 'Upgrade (E)';
       const rc = getResourceCost(b.type, b.level);
@@ -2028,7 +2097,7 @@ function showDetailPanel(b) {
     upBtn.onclick = () => startUpgrade(b);
     actions.appendChild(upBtn);
   }
-  if (!b.construction && (b.hp || 100) < (b.maxHp || 100) && !def.isHalloween) {
+  if (!b.construction && (b.hp || 100) < (b.maxHp || 100) && !isEventBuilding(def)) {
     const repBtn = document.createElement('button');
     repBtn.className = 'btn';
     const missing = (b.maxHp || 100) - (b.hp || 100);
@@ -2044,7 +2113,7 @@ function showDetailPanel(b) {
   if (b.type !== 'main' && !b.construction) {
     const sellBtn = document.createElement('button');
     sellBtn.className = 'btn btn-danger';
-    const refund = def.isHalloween ? Math.floor((def.candyCost||0) * 0.5 * b.level) + ' 🍬' : getSellValue(b).toLocaleString('en-US');
+    const refund = isEventBuilding(def) ? Math.floor(((def.candyCost || def.presentCost) || 0) * 0.5 * b.level) + ` ${eventCurrency(def).icon}` : getSellValue(b).toLocaleString('en-US');
     sellBtn.innerHTML = `Sell (+${refund})`;
     sellBtn.onclick = () => { if (confirm(`Sell "${def.name}"?`)) sellBuilding(b); };
     actions.appendChild(sellBtn);
@@ -2064,19 +2133,19 @@ function startUpgrade(b) {
   if (b.level >= def.maxLevel) return;
   if (countActiveBuilds() >= getMaxBuilds()) { notify(`Too many builders!`, true); return; }
 
-  if (def.isHalloween) {
-    // Halloween-Gebäude können IMMER upgegradet werden, auch wenn Event aus ist
-    const candyCost = getHalloweenUpgradeCost(b);
-    if (candyCost === null) { notify('Bereits Max Level!', true); return; }
-    if ((state.candy || 0) < candyCost) { notify(`Nicht genug Candy! (${candyCost} 🍬 benötigt)`, true); return; }
-    state.candy -= candyCost;
+  if (isEventBuilding(def)) {
+    const currency = eventCurrency(def);
+    const eventCost = getHalloweenUpgradeCost(b);
+    if (eventCost === null) { notify('Bereits Max Level!', true); return; }
+    if ((state[currency.key] || 0) < eventCost) { notify(`Nicht genug ${currency.label}! (${eventCost} ${currency.icon} benötigt)`, true); return; }
+    state[currency.key] -= eventCost;
     b.level++;
     b.maxHp = getMaxHp(b.type, b.level);
     b.hp = b.maxHp;
     addXP(30 + b.level * 15);
     refreshBuildingEl(b);
     recalc(); updateUI(); updateMinimapBuildings();
-    notify(`🎃 ${def.name} → Level ${b.level}!`, false, true);
+    notify(`${def.isChristmas ? '🎄' : '🎃'} ${def.name} → Level ${b.level}!`, false, true);
     writeLocalCache(); scheduleSave();
     if (state.selected === b) showDetailPanel(b);
     return;
@@ -2146,10 +2215,11 @@ function sellBuilding(b) {
   if (b.type === 'main') { notify("Main building cannot be sold!", true); return; }
   const def = ALL_BUILDINGS[b.type];
   if (state.sellMode) { state.sellMode = false; mapEl.classList.remove('selling'); }
-  if (def.isHalloween) {
-    const refund = Math.floor((def.candyCost || 0) * 0.5 * b.level);
-    state.candy = (state.candy || 0) + refund;
-    notify(`🍬 Sold! +${refund} Candy`, false, true);
+  if (isEventBuilding(def)) {
+    const currency = eventCurrency(def);
+    const refund = Math.floor(((def.candyCost || def.presentCost) || 0) * 0.5 * b.level);
+    state[currency.key] = (state[currency.key] || 0) + refund;
+    notify(`${currency.icon} Verkauft! +${refund} ${currency.label}`, false, true);
   } else {
     const refund = getSellValue(b);
     state.money += refund;
@@ -2213,6 +2283,7 @@ function productionTick(dt) {
     if (b.construction) return;
     const def = ALL_BUILDINGS[b.type];
     if (def.globalBonus) globalMult += def.globalBonus[b.level-1] || 0;
+    if (def.globalBonusPerLevel) globalMult += def.globalBonusPerLevel[b.level-1] || 0;
   });
   const workerRatio = state.workersNeeded > 0 ? Math.min(1, state.workers / state.workersNeeded) : 1;
   const happyMult = 0.7 + (state.happiness / 100) * 0.5;
@@ -2273,6 +2344,19 @@ function showCandyFloat(amount) {
   const el = document.createElement('div');
   el.className = 'candy-float';
   el.textContent = '🍬 +' + amount;
+  el.style.left = '0'; el.style.top = '0';
+  el.style.transform = `translate(${state.camX + (mainB.x + size/2) * state.zoom}px, ${state.camY + mainB.y * state.zoom}px)`;
+  el.style.transformOrigin = '0 0';
+  worldEl.appendChild(el);
+  setTimeout(() => el.remove(), 1600);
+}
+function showPresentFloat(amount) {
+  const mainB = state.buildings.find(x => x.type === 'main');
+  if (!mainB) return;
+  const size = BUILDINGS.main.size * TILE;
+  const el = document.createElement('div');
+  el.className = 'candy-float';
+  el.textContent = `🎁 +${amount}`;
   el.style.left = '0'; el.style.top = '0';
   el.style.transform = `translate(${state.camX + (mainB.x + size/2) * state.zoom}px, ${state.camY + mainB.y * state.zoom}px)`;
   el.style.transformOrigin = '0 0';
@@ -2562,6 +2646,7 @@ function updateSoldierUnits(dt) {
   for (let i = soldierUnits.length - 1; i >= 0; i--) {
     if (soldierUnits[i].hp <= 0) {
       tryCandyDropOnDeath(soldierUnits[i], state, { showCandyFloat, writeLocalCache });
+      tryChristmasGiftDropOnDeath(soldierUnits[i], state, { showPresentFloat, writeLocalCache });
       soldierUnits.splice(i, 1);
     }
   }
@@ -3092,6 +3177,8 @@ function updateUI() {
   document.getElementById('gemTopCount').textContent = (state.gems || 0).toLocaleString('en-US');
   const candyTopCount = document.getElementById('candyTopCount');
   if (candyTopCount) candyTopCount.textContent = Math.floor(state.candy || 0).toLocaleString('en-US');
+  const presentTopCount = document.getElementById('presentTopCount');
+  if (presentTopCount) presentTopCount.textContent = Math.floor(state.presents || 0).toLocaleString('en-US');
   const statsBody = document.getElementById('statsBody');
   const workerRatio = state.workersNeeded > 0 ? Math.round(state.workers/state.workersNeeded*100) : 100;
   const workerClass = workerRatio >= 80 ? 'good' : workerRatio >= 40 ? '' : 'bad';
@@ -3116,6 +3203,10 @@ function updateUI() {
     const candyPerMin = getTotalCandyPerMinute(state);
     statsHTML += `<div class="sp-row"><span>🍬 Candy</span><span class="v" style="color:#ffb347;font-weight:900;">${Math.floor(state.candy||0).toLocaleString('en-US')} (+${candyPerMin}/min)</span></div>`;
   }
+  if (CHRISTMAS_STATE.enabled) {
+    const presentRate = getTotalPresentsPerMinute(state);
+    statsHTML += `<div class="sp-row"><span>🎁 Geschenke</span><span class="v" style="color:#15583f;font-weight:900;">${Math.floor(state.presents||0).toLocaleString('de-DE')} (+${presentRate + 2}/min)</span></div>`;
+  }
   statsBody.innerHTML = statsHTML;
 }
 const buildingList = document.getElementById('buildingList');
@@ -3139,6 +3230,28 @@ function renderBuildingList() {
       const canAfford = (state.candy || 0) >= candyCost;
       card.innerHTML = `<div class="icon" style="background:#2a152e;border-color:#6a2a7a;">${ICONS[def.icon] || ''}</div><div class="info"><div class="name">🎃 ${def.name}</div><div class="desc">${def.desc}</div><div class="cost">${candyCost} 🍬 · Max Lv.3 ${!canAfford ? ' · <span style="color:#e53935">Zu wenig Candy</span>' : ''}</div></div>`;
       if (!canAfford) { card.classList.add('locked'); card.onclick = () => notify(`Nicht genug Candy! (${candyCost} 🍬 benötigt)`, true); }
+      else { card.onclick = () => { if (state.sellMode) toggleSellMode(); if (attackMode) cancelAttack(); startPlacing(key); }; }
+      buildingList.appendChild(card);
+    }
+    document.getElementById('bCount').textContent = count;
+    return;
+  }
+
+  if (state.activeTab === 'christmas') {
+    if (!CHRISTMAS_STATE.enabled) {
+      buildingList.innerHTML = '<div style="padding:20px;text-align:center;color:#4c7180;">🎄 Das Weihnachts-Event ist nicht aktiv.</div>';
+      document.getElementById('bCount').textContent = '0';
+      return;
+    }
+    for (const [key, def] of Object.entries(CHRISTMAS_BUILDINGS)) {
+      count++;
+      const card = document.createElement('div');
+      card.className = 'bcard christmas-card';
+      card.dataset.type = key;
+      const presentCost = def.presentCost || 0;
+      const canAfford = (state.presents || 0) >= presentCost;
+      card.innerHTML = `<div class="icon">${ICONS[def.icon] || ''}</div><div class="info"><div class="name">🎄 ${def.name}</div><div class="desc">${def.desc}</div><div class="cost">${presentCost} 🎁 · Max Lv.${def.maxLevel}${!canAfford ? ' · <span style="color:#e53935">Zu wenig Geschenke</span>' : ''}</div></div>`;
+      if (!canAfford) { card.classList.add('locked'); card.onclick = () => notify(`Nicht genug Geschenke! (${presentCost} 🎁 benötigt)`, true); }
       else { card.onclick = () => { if (state.sellMode) toggleSellMode(); if (attackMode) cancelAttack(); startPlacing(key); }; }
       buildingList.appendChild(card);
     }
@@ -3180,7 +3293,7 @@ document.querySelectorAll('.tab-btn').forEach(btn => {
 function showTooltipForBuilding(b, ev) {
   const def = ALL_BUILDINGS[b.type];
   let extra = '';
-  if (def.isHalloween) extra += `<div class="t-row" style="color:#ffb347;font-weight:700;">🎃 Halloween Building</div>`;
+  if (def.isHalloween || def.isChristmas) extra += `<div class="t-row" style="font-weight:700;">${def.isChristmas ? '🎄 Weihnachtsgebäude' : '🎃 Halloween-Gebäude'}</div>`;
   if (b.construction) {
     if (b.constructionWaitingForBuilders) { const arrived = (b._builders || []).filter(x => x.arrived).length; const total = (b._builders || []).length; extra += `<div class="t-row" style="color:#e65100;font-weight:700;">Waiting for builders (${arrived}/${total})</div>`; }
     else { const remaining = Math.max(0, (b.constructionDuration - (Date.now() - b.constructionStart)) / 1000); extra += `<div class="t-row" style="color:#8d6e63;font-weight:700;">Under construction · ${formatTime(remaining)}</div>`; }
@@ -3192,7 +3305,7 @@ function showTooltipForBuilding(b, ev) {
       if (card) extra += `<div class="t-row" style="color:#7c4dbb;font-weight:700;">Equipped: ${escapeHtml(card.name)} ×${b._stationedAmount || 0}</div>`;
       else extra += `<div class="t-row" style="color:#c9532f;font-weight:700;">No card equipped!</div>`;
     }
-    if (def.isHalloween && def.boost) extra += `<div class="t-row" style="color:#ffb347;font-weight:700;">⚡ ${def.boost}</div>`;
+    if ((def.isHalloween || def.isChristmas) && def.boost) extra += `<div class="t-row" style="font-weight:700;">⚡ ${def.boost}</div>`;
   }
   tooltip.innerHTML = `<div class="t-title">${def.name} (Lv.${b.level})</div><div class="t-row">${def.desc}</div>${extra}`;
   tooltip.style.display = 'block';
@@ -3242,7 +3355,7 @@ function updateMinimapBuildings() {
     const sz = def.size === 3 ? 4 : def.size === 2 ? 3 : 2;
     dot.style.width = sz + 'px'; dot.style.height = sz + 'px';
     dot.style.left = (b.x * MM_SCALE) + 'px'; dot.style.top = (b.y * MM_SCALE) + 'px';
-    dot.style.background = b.construction ? '#ffb300' : b.type === 'main' ? '#2f6fd0' : def.isHalloween ? '#ff6b00' : def.category === 'military' ? '#b71c1c' : def.category === 'production' ? '#4caf50' : '#8d6e63';
+    dot.style.background = b.construction ? '#ffb300' : b.type === 'main' ? '#2f6fd0' : def.isHalloween ? '#ff6b00' : def.isChristmas ? '#1d8052' : def.category === 'military' ? '#b71c1c' : def.category === 'production' ? '#4caf50' : '#8d6e63';
     if (b.type === 'main') dot.classList.add('self', 'self-main');
     mmInner.appendChild(dot);
   });
@@ -3323,6 +3436,7 @@ async function loadSave() {
     state.buildingTroopSelections = data.buildingTroopSelections || {};
     // Halloween-Daten laden
     extendLoadData(data, state);
+    extendChristmasLoadData(data, state);
 
     state.buildings = [];
     clearVillagers(); clearSoldierUnits();
@@ -3354,11 +3468,13 @@ async function loadSave() {
       // Halloween Offline-Candy
       const offCandy = computeOfflineCandy(offlineSeconds, state);
       if (offCandy > 0) { state.candy = (state.candy || 0) + offCandy; notify(`🍬 Offline: +${offCandy} Candy!`, false, true); }
+      const offPresents = computeOfflinePresents(offlineSeconds, state);
+      if (offPresents > 0) { state.presents = (state.presents || 0) + offPresents; notify(`🎁 Offline: +${offPresents} Geschenke!`, false, true); }
       const offlineMult = 0.5;
       const capped = Math.min(offlineSeconds, 3600 * 8);
       let offlineProd = { money: 0, food: 0, wood: 0, stone: 0 };
       let globalMult = 1;
-      state.buildings.forEach(b => { if (b.construction) return; const def = ALL_BUILDINGS[b.type]; if (def.globalBonus) globalMult += def.globalBonus[b.level-1] || 0; });
+      state.buildings.forEach(b => { if (b.construction) return; const def = ALL_BUILDINGS[b.type]; if (def.globalBonus) globalMult += def.globalBonus[b.level-1] || 0; if (def.globalBonusPerLevel) globalMult += def.globalBonusPerLevel[b.level-1] || 0; });
       state.buildings.forEach(b => {
         if (b.construction) return;
         const def = ALL_BUILDINGS[b.type];
@@ -3504,6 +3620,20 @@ async function startGame() {
     } catch(e) {}
   }
 
+  if (firebase) {
+    try {
+      const { ref, get } = firebase;
+      const [halloweenSnap, christmasSnap] = await Promise.all([
+        get(ref(firebase.db, 'config/halloween')),
+        get(ref(firebase.db, 'config/christmas'))
+      ]);
+      HALLOWEEN_STATE.enabled = halloweenSnap.val()?.enabled === true;
+      CHRISTMAS_STATE.enabled = christmasSnap.val()?.enabled === true;
+    } catch (error) {
+      console.error('Could not load seasonal event configuration:', error);
+      notify('Event-Status konnte nicht geladen werden. Bitte Verbindung prüfen.', true);
+    }
+  }
   const loaded = await loadSave();
   if (!loaded) {
     const pos = pickBasePosition();
@@ -3553,9 +3683,18 @@ async function startGame() {
       applyHalloweenState: () => applyHalloweenState(state, { updateUI, renderBuildingList, worldEl }),
       showCandyFloat, writeLocalCache
     });
+    startChristmasListener(firebase, currentUser, {
+      notify, updateUI, renderBuildingList, worldEl,
+      applyChristmasState: () => applyChristmasState(state, { updateUI, renderBuildingList, worldEl })
+    });
     setupHalloweenIntroButton(firebase, ACTIVE_HWID, state, {
       notify, updateUI, writeLocalCache, scheduleSave, showCandyFloat
     });
+    document.getElementById('cxConfirm').onclick = () => {
+      document.getElementById('christmasIntro').classList.remove('show');
+      giveChristmasStartBonus(state, { notify, showPresentFloat });
+      updateUI(); writeLocalCache(); scheduleSave();
+    };
 
     if (banCheckInterval) clearInterval(banCheckInterval);
     banCheckInterval = setInterval(async () => {
@@ -3575,6 +3714,7 @@ async function startGame() {
 
   // Daily Bonus (Halloween)
   checkDailyBonus(state, { notify, showCandyFloat });
+  checkChristmasDailyBonus(state, { notify, showPresentFloat, writeLocalCache });
 
   let last = performance.now();
   let prodAccum = 0, saveAccum = 0, worldAccum = 0, uiAccum = 0, unitsAccum = 0, spawnAccum = 0, gemTickAccum = 0, localCacheAccum = 0, villagerAccum = 0, halloweenAccum = 0;
@@ -3595,6 +3735,8 @@ async function startGame() {
     if (halloweenAccum >= 1) {
       candyTick(halloweenAccum, state, { showCandyFloat, writeLocalCache });
       halloweenBuildingTick(state, { soldierUnits, spawnSoldierUnit, showFloatText });
+      christmasTick(halloweenAccum, state, { showPresentFloat, writeLocalCache });
+      christmasBuildingTick(state, { soldierUnits, showFloatText });
       halloweenAccum = 0;
     }
     spawnAccum += dt;
@@ -3725,11 +3867,13 @@ document.getElementById('mmChat').onclick = () => { closeMobileMenu(); const p =
 document.getElementById('mmZoomIn').onclick = () => { closeMobileMenu(); zoomAtCenter(1.25); };
 document.getElementById('mmZoomOut').onclick = () => { closeMobileMenu(); zoomAtCenter(0.8); };
 document.getElementById('mmCandy').onclick = () => { closeMobileMenu(); const tab = document.querySelector('.tab-btn[data-cat="halloween"]'); if (tab) tab.click(); document.getElementById('rightPanel').classList.remove('collapsed'); document.getElementById('bottombar').classList.remove('wide'); };
+document.getElementById('mmPresents').onclick = () => { closeMobileMenu(); const tab = document.querySelector('.tab-btn[data-cat="christmas"]'); if (tab) tab.click(); document.getElementById('rightPanel').classList.remove('collapsed'); document.getElementById('bottombar').classList.remove('wide'); };
 document.getElementById('mmLogout').onclick = () => { closeMobileMenu(); document.getElementById('btnLogout').click(); };
 
 const mmSoldierCount = document.getElementById('mmSoldierCount');
 setInterval(() => { const b = document.getElementById('soldierCountBadge'); if (b && mmSoldierCount) { mmSoldierCount.textContent = b.textContent; mmSoldierCount.setAttribute('data-count', b.getAttribute('data-count') || '0'); } }, 500);
 setInterval(() => { const btn = document.getElementById('mmCandy'); const cnt = document.getElementById('mmCandyCount'); if (btn) btn.style.display = HALLOWEEN_STATE.enabled ? 'flex' : 'none'; if (cnt) { const v = Math.floor(state.candy || 0); cnt.textContent = v; cnt.setAttribute('data-count', v > 0 ? '1' : '0'); } }, 1000);
+setInterval(() => { const btn = document.getElementById('mmPresents'); const cnt = document.getElementById('mmPresentCount'); if (btn) btn.style.display = CHRISTMAS_STATE.enabled ? 'flex' : 'none'; if (cnt) cnt.textContent = Math.floor(state.presents || 0).toLocaleString('de-DE'); }, 1000);
 
 function zoomAtCenter(factor) {
   const rect = mapEl.getBoundingClientRect();
@@ -3807,7 +3951,7 @@ function zoomAtCenter(factor) {
         else if (state.sellMode) {
           let hit = null;
           for (const b of state.buildings) { if (b.type === 'main') continue; const bs = ALL_BUILDINGS[b.type].size * TILE; if (w.x >= b.x && w.x <= b.x + bs && w.y >= b.y && w.y <= b.y + bs) { hit = b; break; } }
-          if (hit) { const def = ALL_BUILDINGS[hit.type]; const refund = def.isHalloween ? Math.floor((def.candyCost||0) * 0.5 * hit.level) + ' 🍬' : getSellValue(hit).toLocaleString('en-US') + ' money'; if (confirm(`Sell "${def.name}"?\n\nRefund: ${refund}`)) sellBuilding(hit); }
+          if (hit) { const def = ALL_BUILDINGS[hit.type]; const refund = isEventBuilding(def) ? Math.floor(((def.candyCost || def.presentCost) || 0) * 0.5 * hit.level) + ` ${eventCurrency(def).icon}` : getSellValue(hit).toLocaleString('en-US') + ' money'; if (confirm(`Sell "${def.name}"?\n\nRefund: ${refund}`)) sellBuilding(hit); }
         } else {
           const hit = findSoldierAt(w.x, w.y);
           if (hit) { showCardInfoPopup(hit, cx, cy); return; }
