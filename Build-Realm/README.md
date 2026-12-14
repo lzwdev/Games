@@ -102,6 +102,9 @@ http://localhost:8000/Build-Realm/
 ```text
 Games/
 ├── Build-Realm/
+│   ├── adminpanel.html
+│   ├── buildings.js
+│   ├── events.js
 │   ├── index.html
 │   └── README.md
 └── ...
@@ -112,6 +115,38 @@ Games/
 - Das Projekt ist aktuell als statische HTML-/CSS-/JS-Webseite aufgebaut.
 - Es ist ein spielerisches Prototyp- oder Demo-Design mit Fokus auf Gamefeel, Benutzeroberfläche und Strategie-Mechanik.
 - Für den vollständigen Betrieb in einer echten Online-Welt wären zusätzliche Serverlogik, Authentifizierung und Spiel-Datenbank nötig.
+
+## Saison-Events und Admin-Panel
+
+Das Weihnachts-Event ergänzt die Karte um Schneefall und Winterdekorationen. Spieler sammeln Geschenke über Zeit, Tagesbelohnungen und besiegte Gegner. Fünf Event-Gebäude bieten Geschenkproduktion, Produktionsboni oder Heilung für verbündete Truppen. Geschenke und Gebäude bleiben nach Ende des Events im Spielstand erhalten. Die Terrain-Dekoration wurde außerdem reduziert, um die Kartenleistung zu verbessern.
+
+Das separate Panel liegt unter [`adminpanel.html`](./adminpanel.html). Es nutzt Firebase Google Auth und kann Halloween sowie Weihnachten live für alle Spieler aktivieren oder beenden.
+
+### Admin-Zugriff einrichten
+
+1. Aktiviere den Google-Anmeldeanbieter in Firebase Authentication.
+2. Das Admin-Panel akzeptiert nur verifizierte Google-Konten mit den drei unten aufgeführten E-Mail-Adressen.
+3. Ergänze die Regeln deiner bestehenden Realtime Database-Regeln um die Event-Regeln unten. Lasse bestehende Regeln für andere Spielpfade unverändert:
+
+```json
+{
+  "rules": {
+    "config": {
+      "halloween": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'lzhenwei.dev@gmail.com' || auth.token.email === 'lzwgt159@gmail.com' || auth.token.email === 'lzhenwei76@gmail.com')"
+      },
+      "christmas": {
+        ".read": true,
+        ".write": "auth != null && auth.token.email_verified === true && (auth.token.email === 'lzhenwei.dev@gmail.com' || auth.token.email === 'lzwgt159@gmail.com' || auth.token.email === 'lzhenwei76@gmail.com')"
+      }
+    }
+  }
+}
+```
+
+Wichtig: Firebase-Regeln werden serverseitig durchgesetzt. Das Admin-Panel prüft dieselben E-Mail-Adressen für die Oberfläche; die Regeln schützen die Datenbank selbst. Bei Änderungen an der Allowlist müssen beide Stellen übereinstimmen.
+Stelle außerdem sicher, dass keine übergeordnete Regel wie `".write": true` den Zugriff auf `config` bereits allgemein erlaubt; solche Freigaben können engere Regeln darunter aushebeln.
 
 ## Fazit
 
