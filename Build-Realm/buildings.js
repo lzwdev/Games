@@ -89,7 +89,12 @@ export const ICONS = {
   cauldron: `<svg viewBox="0 0 24 24" fill="none"><ellipse cx="12" cy="18" rx="9" ry="4" fill="#2a1a3a" stroke="#1a0a1a" stroke-width="1.3"/><path d="M3 14 Q3 8 12 8 Q21 8 21 14" fill="#3a2a4a" stroke="#1a0a1a" stroke-width="1.3"/><ellipse cx="12" cy="11" rx="8" ry="3" fill="#6aff6a" opacity="0.6"/><ellipse cx="12" cy="11" rx="5" ry="2" fill="#aaffaa"/></svg>`,
   crypt: `<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="9" width="14" height="13" fill="#4a3a4a" stroke="#2a1a2a" stroke-width="1.3"/><polygon points="3,9 12,2 21,9" fill="#6a4a6a" stroke="#2a1a2a" stroke-width="1.2"/><rect x="10" y="14" width="4" height="8" fill="#1a0a1a"/><circle cx="12" cy="6" r="1.5" fill="#ffb347" opacity="0.8"/></svg>`,
   candyWorkshop: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="10" fill="#c98eb0" stroke="#6a2a4a" stroke-width="1.3"/><polygon points="2,11 12,5 22,11" fill="#8a3a6a"/><circle cx="8" cy="16" r="2" fill="#ffd6a5"/><circle cx="16" cy="16" r="2" fill="#aaffaa"/></svg>`,
-  spiritGate: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 21 L4 9 Q12 1 20 9 L20 21" stroke="#7a5aa8" stroke-width="2" fill="none"/><path d="M8 21 L8 11 Q12 6 16 11 L16 21" fill="#2a1a3a" stroke="#a87ee0" stroke-width="1.2"/><circle cx="12" cy="13" r="2.4" fill="#aaffaa"/></svg>`
+  spiritGate: `<svg viewBox="0 0 24 24" fill="none"><path d="M4 21 L4 9 Q12 1 20 9 L20 21" stroke="#7a5aa8" stroke-width="2" fill="none"/><path d="M8 21 L8 11 Q12 6 16 11 L16 21" fill="#2a1a3a" stroke="#a87ee0" stroke-width="1.2"/><circle cx="12" cy="13" r="2.4" fill="#aaffaa"/></svg>`,
+  toyWorkshop: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="10" rx="1" fill="#b83232" stroke="#6b1717" stroke-width="1.3"/><path d="M2 11 12 4l10 7" fill="#2f8f55" stroke="#17633a" stroke-width="1.3"/><rect x="9" y="14" width="6" height="7" fill="#f3d37a"/><circle cx="7" cy="15" r="1.5" fill="#f8e7ae"/><circle cx="17" cy="15" r="1.5" fill="#f8e7ae"/></svg>`,
+  reindeerStable: `<svg viewBox="0 0 24 24" fill="none"><rect x="3" y="11" width="18" height="11" fill="#9a6745" stroke="#573824" stroke-width="1.3"/><path d="M2 11 12 4l10 7" fill="#8f302d" stroke="#5d1d1b" stroke-width="1.3"/><path d="M12 9v8m-4-4h8" stroke="#f6df9a" stroke-width="1.5"/><circle cx="18" cy="7" r="2" fill="#d92e3a"/></svg>`,
+  snowmanFort: `<svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="16" r="6" fill="#eaf7ff" stroke="#7ca9c8" stroke-width="1.2"/><circle cx="12" cy="8" r="4" fill="#f5fbff" stroke="#7ca9c8" stroke-width="1.2"/><path d="M9 5h6l-1-3h-4z" fill="#b83232"/><circle cx="10.5" cy="8" r=".6" fill="#27445c"/><circle cx="13.5" cy="8" r=".6" fill="#27445c"/><path d="m12 9 2 1-2-1" fill="#ef8c32"/><path d="M9 15h6" stroke="#b83232" stroke-width="1.5"/></svg>`,
+  gingerbreadHouse: `<svg viewBox="0 0 24 24" fill="none"><rect x="5" y="11" width="14" height="11" fill="#bd7745" stroke="#70401f" stroke-width="1.3"/><path d="M3 11 12 3l9 8z" fill="#f4e3bf" stroke="#9b4931" stroke-width="1.3"/><rect x="10" y="16" width="4" height="6" fill="#7d4626"/><circle cx="8" cy="14" r="1" fill="#e0444b"/><circle cx="16" cy="14" r="1" fill="#37a96b"/></svg>`,
+  auroraTower: `<svg viewBox="0 0 24 24" fill="none"><path d="M7 22V9l5-6 5 6v13z" fill="#e9f4f4" stroke="#45677a" stroke-width="1.3"/><path d="M8 10q4-5 8 0M8 13q4-5 8 0" stroke="#48bda8" stroke-width="1.6"/><circle cx="12" cy="6" r="1.4" fill="#ffd76a"/></svg>`
 };
 
 export const BUILDINGS = {
@@ -140,6 +145,14 @@ export const HALLOWEEN_BUILDINGS = {
   candyWorkshop: { name: "Candy Workshop", icon: "candyWorkshop", category: "halloween", size: 2, cost: 0, candyCost: 400, maxLevel: 3, desc: "Converts your harvest into Candy AND money for the whole realm.", baseCost: 0, costMult: 1, produces: {}, needs: { workers: 0 }, candyPerLevel: [18, 44, 92], moneyPerLevel: [220, 620, 1400], buildTime: 14, isHalloween: true, boost: "+Candy/min and +Money/min for the realm", unlockLevel: 2 },
   spiritGate: { name: "Spirit Gate", icon: "spiritGate", category: "halloween", size: 2, cost: 0, candyCost: 600, maxLevel: 3, desc: "A portal to the spirit world. Speeds up ALL production and Candy.", baseCost: 0, costMult: 1, produces: {}, needs: { workers: 0 }, globalBonusPerLevel: [0.10, 0.25, 0.45], candyBoost: [0.15, 0.35, 0.65], buildTime: 18, isHalloween: true, boost: "+Global production & +Candy for everything", unlockLevel: 3 },
   crypt: { name: "Ancient Crypt", icon: "crypt", category: "halloween", size: 3, cost: 0, candyCost: 500, maxLevel: 3, desc: "Legendary Halloween building. Grants all Halloween bonuses at once.", baseCost: 0, costMult: 1, produces: {}, allBoost: [0.10, 0.25, 0.50], needs: { workers: 0 }, buildTime: 20, isHalloween: true, boost: "Global boost to all Halloween effects", unlockLevel: 1 }
+};
+
+export const CHRISTMAS_BUILDINGS = {
+  toyWorkshop: { name: "Toy Workshop", icon: "toyWorkshop", category: "christmas", size: 2, cost: 0, presentCost: 100, maxLevel: 3, desc: "Makes presents for your winter event collection.", presentsPerLevel: [16, 40, 85], needs: { workers: 0 }, buildTime: 10, isChristmas: true, boost: "Produces presents every minute" },
+  reindeerStable: { name: "Reindeer Stable", icon: "reindeerStable", category: "christmas", size: 2, cost: 0, presentCost: 180, maxLevel: 3, desc: "A merry stable that boosts all present production.", presentBoost: [0.2, 0.5, 0.9], needs: { workers: 0 }, buildTime: 12, isChristmas: true, boost: "Boosts present production" },
+  snowmanFort: { name: "Snowman Guard", icon: "snowmanFort", category: "christmas", size: 2, cost: 0, presentCost: 220, maxLevel: 3, desc: "Heals nearby friendly troops while defending your realm.", healPerSecond: [2, 5, 9], needs: { workers: 0 }, buildTime: 14, isChristmas: true, boost: "Heals nearby friendly soldiers" },
+  gingerbreadHouse: { name: "Gingerbread House", icon: "gingerbreadHouse", category: "christmas", size: 2, cost: 0, presentCost: 300, maxLevel: 3, desc: "A cozy home that steadily produces presents.", presentsPerLevel: [28, 68, 140], needs: { workers: 0 }, buildTime: 16, isChristmas: true, boost: "Produces presents every minute" },
+  auroraTower: { name: "Aurora Tower", icon: "auroraTower", category: "christmas", size: 3, cost: 0, presentCost: 500, maxLevel: 3, desc: "Its northern lights increase presents and realm production.", presentBoost: [0.15, 0.35, 0.65], globalBonusPerLevel: [0.03, 0.08, 0.15], needs: { workers: 0 }, buildTime: 20, isChristmas: true, boost: "Boosts presents and realm production" }
 };
 
 /* =========================================================
@@ -1513,6 +1526,25 @@ export function buildingSVG(type, level, w, h) {
   /* =====================================================
      FALLBACK (generisch, aber sauber)
      ===================================================== */
+  if (CHRISTMAS_BUILDINGS[type]) {
+    let winter = shadow(43);
+    if (type === 'snowmanFort') {
+      winter += `<ellipse cx="50" cy="79" rx="28" ry="9" fill="#d9eff7" stroke="#7199ac" stroke-width="1.5"/><circle cx="50" cy="62" r="20" fill="#f3fbff" stroke="#7199ac" stroke-width="1.5"/><circle cx="50" cy="35" r="14" fill="#f8fdff" stroke="#7199ac" stroke-width="1.5"/><path d="M37 24h26l-4-10H41z" fill="#b83232" stroke="#6b1717" stroke-width="1.5"/><circle cx="45" cy="34" r="1.5" fill="#27445c"/><circle cx="55" cy="34" r="1.5" fill="#27445c"/><path d="m49 38 11 3-11 2z" fill="#ef8c32"/><path d="M43 57h14" stroke="#b83232" stroke-width="3"/><circle cx="50" cy="67" r="1.5" fill="#4a6675"/>`;
+    } else {
+      const bodyFill = type === 'gingerbreadHouse' ? '#bd7745' : type === 'auroraTower' ? '#dceef4' : '#f1eadb';
+      const roofFill = type === 'gingerbreadHouse' ? '#b83232' : '#267b58';
+      winter += houseBody({ id: `winter-${type}`, x: 17, w: 66, bodyTop: 44, bodyH: 38, roofH: 22, bodyFill, bodyLine: '#526b71', roofFill, roofLine: '#164b3c', baseFill: '#d8eaf0', baseLine: '#7199ac', shingleRows: 4, timber: '#85543a', timberCount: 2 });
+      winter += `<path d="M13 46 50 17l37 29q-17-7-37 0-19-7-37 0z" fill="#f8fdff" stroke="#c5e1e9" stroke-width="1.5"/>`;
+      winter += win(27, 55, 11, 12, { glass: '#ffe9a8', frame: '#526b71' });
+      winter += win(62, 55, 11, 12, { glass: '#ffe9a8', frame: '#526b71' });
+      winter += door(44, 65, 12, 17, { fill: '#8a5133' });
+      if (type === 'toyWorkshop') winter += `<path d="M21 39h58" stroke="#b83232" stroke-width="3"/><circle cx="34" cy="39" r="2" fill="#f6d46f"/><circle cx="50" cy="39" r="2" fill="#f6d46f"/><circle cx="66" cy="39" r="2" fill="#f6d46f"/>`;
+      if (type === 'reindeerStable') winter += `<path d="M45 73q5-7 10 0m-9-3-3-5m13 5 3-5" fill="none" stroke="#85543a" stroke-width="2"/><circle cx="50" cy="73" r="1.5" fill="#d8323d"/>`;
+      if (type === 'gingerbreadHouse') winter += `<circle cx="50" cy="49" r="3" fill="#e0444b"/><circle cx="35" cy="48" r="2" fill="#f6d46f"/><circle cx="65" cy="48" r="2" fill="#46a978"/>`;
+      if (type === 'auroraTower') winter += `<path d="M50 18v-8m-7 10 7-10 7 10" fill="none" stroke="#48bda8" stroke-width="2"/><circle cx="50" cy="10" r="3" fill="#f6d46f"/>`;
+    }
+    return svg(winter);
+  }
   const bodyH = 22 + p * 8;
   const bodyTop = F - 4 - bodyH;
   let s = shadow(42);
@@ -1526,35 +1558,36 @@ export function buildingSVG(type, level, w, h) {
 
 /* ============ GETTER FUNKTIONEN ============ */
 export function getCost(type, level) {
-  const def = BUILDINGS[type] || HALLOWEEN_BUILDINGS[type];
+  const def = BUILDINGS[type] || HALLOWEEN_BUILDINGS[type] || CHRISTMAS_BUILDINGS[type];
   if (!def) return 0;
   if (type === 'main' && level === 0) return 0;
   if (def.isHalloween) return def.candyCost || 0;
+  if (def.isChristmas) return def.presentCost || 0;
   if (level === 0) return Math.round(def.cost);
   return Math.round(def.baseCost * Math.pow(def.costMult, level));
 }
 export function getHalloweenUpgradeCost(b) {
-  const def = HALLOWEEN_BUILDINGS[b.type];
+  const def = HALLOWEEN_BUILDINGS[b.type] || CHRISTMAS_BUILDINGS[b.type];
   if (!def) return null;
   if (b.level >= def.maxLevel) return null;
-  return Math.floor((def.candyCost || 100) * (b.level + 1) * 1.5);
+  return Math.floor((def.candyCost || def.presentCost || 100) * (b.level + 1) * 1.5);
 }
 export function getUpgradeCost(b) {
-  const def = BUILDINGS[b.type] || HALLOWEEN_BUILDINGS[b.type];
-  if (def && def.isHalloween) return getHalloweenUpgradeCost(b);
+  const def = BUILDINGS[b.type] || HALLOWEEN_BUILDINGS[b.type] || CHRISTMAS_BUILDINGS[b.type];
+  if (def && (def.isHalloween || def.isChristmas)) return getHalloweenUpgradeCost(b);
   return getCost(b.type, b.level);
 }
 export function getResourceCost(type, level) {
-  const def = BUILDINGS[type] || HALLOWEEN_BUILDINGS[type];
+  const def = BUILDINGS[type] || HALLOWEEN_BUILDINGS[type] || CHRISTMAS_BUILDINGS[type];
   if (!def) return { wood: 0, stone: 0 };
-  if (def.isHalloween) return { wood: 0, stone: 0 };
+  if (def.isHalloween || def.isChristmas) return { wood: 0, stone: 0 };
   if (type === 'main' && level === 0) return { wood: 0, stone: 0 };
   if (!def.resourceCost) return { wood: 0, stone: 0 };
   const mult = level === 0 ? 1 : Math.pow(1.6, level);
   return { wood: Math.round(def.resourceCost.wood * mult), stone: Math.round(def.resourceCost.stone * mult) };
 }
 export function getBuildTime(type, level) {
-  const def = BUILDINGS[type] || HALLOWEEN_BUILDINGS[type];
+  const def = BUILDINGS[type] || HALLOWEEN_BUILDINGS[type] || CHRISTMAS_BUILDINGS[type];
   if (!def) return 8;
   const base = def.buildTime || 8;
   const sf = def.size === 3 ? 1.6 : def.size === 2 ? 1.2 : 1;
@@ -1562,7 +1595,7 @@ export function getBuildTime(type, level) {
   return Math.round(base * sf * (0.8 + level * 0.4));
 }
 export function getMaxHp(type, level) {
-  const def = BUILDINGS[type] || HALLOWEEN_BUILDINGS[type];
+  const def = BUILDINGS[type] || HALLOWEEN_BUILDINGS[type] || CHRISTMAS_BUILDINGS[type];
   const base = def.size === 3 ? 250 : def.size === 2 ? 150 : 100;
   if (type === 'main') return 200 + (level - 1) * 150;
   return base + (level - 1) * Math.round(base * 0.6);
