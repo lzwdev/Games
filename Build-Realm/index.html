@@ -91,6 +91,7 @@
   .building.enemy { cursor: not-allowed; }
   .building.enemy:hover { filter: brightness(1.15) hue-rotate(-15deg); }
   .building svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+  .building-art { width: 100%; height: 100%; display: block; object-fit: contain; object-position: center bottom; pointer-events: none; }
   .building.under-construction { opacity: 0.7; }
   .building.under-attack { animation: underAttack 0.5s ease-in-out infinite alternate; }
   @keyframes underAttack { 0% { filter: brightness(1) drop-shadow(0 0 0 rgba(255,0,0,0)); } 100% { filter: brightness(1.3) drop-shadow(0 0 14px rgba(255,0,0,0.9)); } }
@@ -1764,6 +1765,65 @@ function placeBuilding(e) {
   } else cancelPlacing();
   writeLocalCache(); scheduleSave();
 }
+const buildingPngCache = new Map();
+function getBuildingPng(type, level, size) {
+  const resolution = Math.min(1024, Math.max(192, Math.ceil(size * 2.6 * Math.min(window.devicePixelRatio || 1, 2))));
+  const key = `${type}:${Math.round(level || 1)}:${resolution}`;
+  if (buildingPngCache.has(key)) return buildingPngCache.get(key);
+
+  const svg = buildingSVG(type, level, size, size).replace(
+    '<svg ',
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${resolution}" height="${resolution}" `
+  );
+  const svgUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const pngPromise = new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => {
+      URL.revokeObjectURL(svgUrl);
+      const canvas = document.createElement('canvas');
+      canvas.width = resolution;
+      canvas.height = resolution;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) {
+        console.error(`Could not create a canvas context for building "${type}".`);
+        resolve(null);
+        return;
+      }
+      ctx.drawImage(image, 0, 0, resolution, resolution);
+      canvas.toBlob((blob) => {
+        if (!blob) {
+          console.error(`Could not create a PNG for building "${type}".`);
+          resolve(null);
+          return;
+        }
+        resolve(URL.createObjectURL(blob));
+      }, 'image/png');
+    };
+    image.onerror = () => {
+      URL.revokeObjectURL(svgUrl);
+      console.error(`Could not render building "${type}" as PNG.`);
+      resolve(null);
+    };
+    image.src = svgUrl;
+  });
+  buildingPngCache.set(key, pngPromise);
+  return pngPromise;
+}
+
+function renderBuildingPng(element, type, level, size) {
+  const svg = element.firstElementChild;
+  if (!svg || svg.tagName.toLowerCase() !== 'svg') return;
+  getBuildingPng(type, level, size).then((pngUrl) => {
+    if (!pngUrl || element.firstElementChild !== svg) return;
+    const image = document.createElement('img');
+    image.className = 'building-art';
+    image.alt = '';
+    image.draggable = false;
+    image.src = pngUrl;
+    svg.replaceWith(image);
+  });
+}
+
 function createBuildingEl(b, isEnemy, ownerName) {
   const def = ALL_BUILDINGS[b.type];
   if (!def) return;
@@ -1774,6 +1834,7 @@ function createBuildingEl(b, isEnemy, ownerName) {
   el.style.width = size + 'px'; el.style.height = size + 'px';
   el.style.zIndex = Math.floor(b.y);
   el.innerHTML = buildingSVG(b.type, b.level, size, size);
+  renderBuildingPng(el, b.type, b.level, size);
   const dmgOverlay = document.createElement('div');
   dmgOverlay.className = 'damage-overlay';
   dmgOverlay.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30,20 L38,45 L28,55 L40,75" stroke="#1a1a1a" stroke-width="1.8" fill="none" opacity="0.7"/><path d="M65,30 L58,50 L70,62 L62,80" stroke="#1a1a1a" stroke-width="1.5" fill="none" opacity="0.6"/></svg>`;
@@ -1840,6 +1901,7 @@ function refreshBuildingEl(b) {
   const size = def.size * TILE;
   b.el.classList.remove('under-construction');
   b.el.innerHTML = buildingSVG(b.type, b.level, size, size);
+  renderBuildingPng(b.el, b.type, b.level, size);
   const dmgOverlay = document.createElement('div');
   dmgOverlay.className = 'damage-overlay';
   dmgOverlay.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M30,20 L38,45 L28,55 L40,75" stroke="#1a1a1a" stroke-width="1.8" fill="none" opacity="0.7"/><path d="M65,30 L58,50 L70,62 L62,80" stroke="#1a1a1a" stroke-width="1.5" fill="none" opacity="0.6"/></svg>`;
