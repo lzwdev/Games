@@ -1,0 +1,1413 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Buckshot Roulette — 3D Edition</title>
+<style>
+    :root {
+        --bg-0: #07080c;
+        --bg-1: #0f1118;
+        --bg-2: #171a24;
+        --bg-3: #222634;
+        --border: rgba(255,255,255,0.09);
+        --border-hi: rgba(255,255,255,0.18);
+        --gold: #e0b155;
+        --gold-hi: #ffd77a;
+        --red: #e5534b;
+        --red-hi: #ff7b72;
+        --green: #56c98a;
+        --green-hi: #7ee8b0;
+        --blue: #5aa9e6;
+        --purple: #b07cd6;
+        --text: #ece8dd;
+        --text-dim: #8a8a96;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    html, body { height: 100%; }
+
+    body {
+        font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+        background: var(--bg-0);
+        color: var(--text);
+        min-height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        padding: 12px;
+        overflow-x: hidden;
+        position: relative;
+    }
+
+    /* Subtle CRT / Film Grain */
+    body::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.04;
+        z-index: 95;
+        background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* ==================== MAIN SHELL ==================== */
+    .game-shell {
+        width: 100%;
+        max-width: 1120px;
+        background: linear-gradient(180deg, rgba(18,20,28,0.96), rgba(9,10,15,0.98));
+        border: 1px solid var(--border-hi);
+        border-radius: 22px;
+        padding: 16px;
+        box-shadow: 0 32px 90px rgba(0,0,0,0.85), inset 0 1px 0 rgba(255,255,255,0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        position: relative;
+        z-index: 1;
+    }
+
+    /* ==================== TOP HEADER ==================== */
+    .topbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+        padding: 4px 6px;
+    }
+
+    .brand {
+        display: flex;
+        align-items: baseline;
+        gap: 10px;
+    }
+    .brand h1 {
+        font-family: 'Georgia', serif;
+        font-size: 1.35rem;
+        letter-spacing: 5px;
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+        filter: drop-shadow(0 2px 10px rgba(224,177,85,0.28));
+    }
+    .brand .tag-3d {
+        font-size: 0.62rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        color: var(--bg-0);
+        background: var(--gold);
+        padding: 2px 7px;
+        border-radius: 999px;
+    }
+
+    .topbar-stats {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        padding: 6px 13px;
+        font-size: 0.78rem;
+        letter-spacing: 1px;
+    }
+    .pill .lbl { color: var(--text-dim); font-size: 0.66rem; letter-spacing: 1.5px; }
+    .pill .val { font-weight: 800; color: var(--gold-hi); font-variant-numeric: tabular-nums; }
+    .pill.cash .val { color: var(--green-hi); }
+
+    .pill-badge {
+        font-size: 0.62rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        background: rgba(90,169,230,0.14);
+        border: 1px solid rgba(90,169,230,0.35);
+        color: var(--blue);
+    }
+    .pill-badge.danger {
+        background: rgba(229,83,75,0.16);
+        border-color: rgba(229,83,75,0.45);
+        color: var(--red-hi);
+    }
+
+    .icon-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        color: var(--text-dim);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.95rem;
+        transition: all 0.18s;
+    }
+    .icon-btn:hover, .icon-btn.active {
+        color: var(--gold-hi);
+        border-color: var(--gold);
+        background: rgba(224,177,85,0.12);
+        transform: translateY(-1px);
+    }
+
+    /* ==================== 3D VIEWPORT STAGE ==================== */
+    .stage-wrap {
+        position: relative;
+        width: 100%;
+        height: clamp(320px, 46vh, 470px);
+        border-radius: 18px;
+        overflow: hidden;
+        border: 1px solid var(--border-hi);
+        background: radial-gradient(circle at 50% 40%, #191a24, #050609);
+        box-shadow: inset 0 0 60px rgba(0,0,0,0.8);
+    }
+
+    #sceneContainer {
+        width: 100%;
+        height: 100%;
+        position: relative;
+    }
+
+    /* Vignette over 3D canvas */
+    .stage-wrap::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        background: radial-gradient(ellipse at center, transparent 52%, rgba(0,0,0,0.68) 100%);
+    }
+
+    /* HUD Cards floating inside Stage */
+    .hud-fighter {
+        position: absolute;
+        z-index: 10;
+        background: rgba(14, 16, 23, 0.78);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid var(--border-hi);
+        border-radius: 14px;
+        padding: 10px 14px;
+        min-width: 215px;
+        box-shadow: 0 12px 30px rgba(0,0,0,0.5);
+    }
+    .hud-dealer { top: 12px; left: 12px; border-left: 3px solid var(--red); }
+    .hud-you    { bottom: 12px; left: 12px; border-left: 3px solid var(--green); }
+
+    .hud-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 6px;
+    }
+    .hud-name {
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 2.2px;
+        text-transform: uppercase;
+    }
+    .hud-dealer .hud-name { color: var(--red-hi); }
+    .hud-you .hud-name { color: var(--green-hi); }
+    .hud-hp-num {
+        font-size: 0.8rem;
+        font-weight: 800;
+        font-variant-numeric: tabular-nums;
+    }
+    .hud-hp-num .max { color: var(--text-dim); font-weight: 500; }
+
+    .hp-bar { display: flex; gap: 3px; height: 12px; }
+    .hp-seg {
+        flex: 1;
+        border-radius: 3px;
+        background: rgba(255,255,255,0.09);
+        transition: all 0.35s;
+    }
+    .hud-you .hp-seg.full {
+        background: linear-gradient(180deg, var(--green-hi), #267d54);
+        box-shadow: 0 0 8px rgba(86,201,138,0.5);
+    }
+    .hud-dealer .hp-seg.full {
+        background: linear-gradient(180deg, var(--red-hi), #9e2d26);
+        box-shadow: 0 0 8px rgba(229,83,75,0.5);
+    }
+    .hp-seg.lost { animation: hpLost 0.55s ease-out; }
+    @keyframes hpLost {
+        0% { transform: scale(1.28); background: #fff; box-shadow: 0 0 18px #fff; }
+        100% { transform: scale(1); }
+    }
+
+    .effects { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+    .effects:empty { display: none; }
+    .tag {
+        font-size: 0.58rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        padding: 2px 6px;
+        border-radius: 5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 3px;
+    }
+    .tag.saw  { background: rgba(229,83,75,0.2); border: 1px solid var(--red); color: var(--red-hi); }
+    .tag.skip { background: rgba(176,124,214,0.2); border: 1px solid var(--purple); color: var(--purple); }
+
+    .dealer-items-row {
+        margin-top: 7px;
+        padding-top: 6px;
+        border-top: 1px solid rgba(255,255,255,0.07);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        flex-wrap: wrap;
+        font-size: 0.65rem;
+        color: var(--text-dim);
+    }
+    .dealer-item-chip {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        border-radius: 6px;
+        background: rgba(255,255,255,0.06);
+        border: 1px solid rgba(255,255,255,0.1);
+        font-size: 0.78rem;
+    }
+    .dealer-item-empty { opacity: 0.5; font-style: italic; }
+
+    /* Dealer Speech Bubble */
+    .dealer-speech {
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-8px);
+        z-index: 12;
+        background: rgba(12, 13, 19, 0.9);
+        border: 1px solid rgba(224,177,85,0.4);
+        color: var(--gold-hi);
+        padding: 8px 18px;
+        border-radius: 999px;
+        font-size: 0.84rem;
+        font-style: italic;
+        letter-spacing: 0.3px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.7);
+        opacity: 0;
+        pointer-events: none;
+        transition: all 0.28s;
+        max-width: 72%;
+        text-align: center;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    .dealer-speech.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Toast Notification */
+    .toast {
+        position: absolute;
+        bottom: 14px;
+        right: 14px;
+        z-index: 14;
+        background: rgba(15, 18, 28, 0.92);
+        border: 1px solid var(--border-hi);
+        color: var(--text);
+        padding: 9px 15px;
+        border-radius: 10px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        opacity: 0;
+        transform: translateY(8px);
+        transition: all 0.25s;
+        pointer-events: none;
+        box-shadow: 0 12px 26px rgba(0,0,0,0.65);
+        max-width: 300px;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .toast.danger { border-color: var(--red); color: var(--red-hi); }
+    .toast.warn   { border-color: var(--gold); color: var(--gold-hi); }
+    .toast.info   { border-color: var(--blue); color: #9dd1ff; }
+
+    /* Shell Load Preview Banner */
+    .load-banner {
+        position: absolute;
+        inset: 0;
+        z-index: 16;
+        background: rgba(6, 7, 11, 0.78);
+        backdrop-filter: blur(6px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.25s;
+    }
+    .load-banner.show { opacity: 1; }
+    .load-banner-sub {
+        font-size: 0.68rem;
+        letter-spacing: 4px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+    }
+    .load-banner-title {
+        font-family: 'Georgia', serif;
+        font-size: 1.45rem;
+        letter-spacing: 3px;
+        color: var(--gold-hi);
+        text-shadow: 0 0 24px rgba(224,177,85,0.5);
+    }
+    .load-banner-shells { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+    .preview-shell {
+        width: 18px;
+        height: 44px;
+        border-radius: 4px;
+        border-bottom: 10px solid #c9983a;
+        box-shadow: 0 6px 14px rgba(0,0,0,0.6);
+        animation: popShell 0.3s cubic-bezier(0.2, 0.9, 0.3, 1.4);
+    }
+    .preview-shell.live { background: linear-gradient(180deg, #ef534b, #8f1d18); }
+    .preview-shell.blank { background: linear-gradient(180deg, #5aa9e6, #1d4d82); }
+    @keyframes popShell {
+        from { transform: translateY(-16px) scale(0.6); opacity: 0; }
+        to   { transform: translateY(0) scale(1); opacity: 1; }
+    }
+
+    /* Damage / Heal Floating Numbers */
+    .dmg-popup {
+        position: absolute;
+        transform: translate(-50%, 0);
+        font-family: 'Georgia', serif;
+        font-size: 2.2rem;
+        font-weight: 900;
+        color: var(--red-hi);
+        text-shadow: 0 0 24px rgba(229,83,75,0.95), 0 3px 6px #000;
+        pointer-events: none;
+        z-index: 20;
+        animation: dmgFloat 1.05s ease-out forwards;
+    }
+    .heal-popup {
+        color: var(--green-hi);
+        text-shadow: 0 0 24px rgba(86,201,138,0.95), 0 3px 6px #000;
+    }
+    @keyframes dmgFloat {
+        0% { transform: translate(-50%, 0) scale(0.6); opacity: 0; }
+        20% { transform: translate(-50%, -18px) scale(1.35); opacity: 1; }
+        100% { transform: translate(-50%, -72px) scale(1); opacity: 0; }
+    }
+
+    /* ==================== CHAMBER STRIP ==================== */
+    .chamber-bar {
+        background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+        border: 1px solid var(--border);
+        border-radius: 14px;
+        padding: 10px 16px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        flex-wrap: wrap;
+    }
+    .chamber-title {
+        font-size: 0.65rem;
+        font-weight: 800;
+        letter-spacing: 2.5px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+    }
+    .shells-track {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        min-height: 36px;
+    }
+    .shell {
+        width: 22px;
+        height: 36px;
+        border-radius: 4px;
+        background: linear-gradient(90deg, #322619, #72522d 50%, #322619);
+        border: 1px solid #1b130a;
+        position: relative;
+        transition: all 0.25s;
+    }
+    .shell::before {
+        content: '';
+        position: absolute;
+        top: 3px; left: 3px; right: 3px; height: 8px;
+        border-radius: 2px 2px 0 0;
+        background: linear-gradient(180deg, #d9a44a, #8a6138);
+    }
+    .shell::after {
+        content: '';
+        position: absolute;
+        bottom: 3px; left: 3px; right: 3px; top: 13px;
+        border-radius: 0 0 2px 2px;
+        background: linear-gradient(180deg, #524d47, #2c2926);
+    }
+    .shell.current {
+        transform: translateY(-4px) scale(1.1);
+        box-shadow: 0 0 0 2px var(--gold), 0 0 16px rgba(224,177,85,0.55);
+    }
+    .shell.used { opacity: 0.16; transform: scale(0.76); filter: grayscale(1); }
+    .shell.revealed.live::after { background: linear-gradient(180deg, #ef534b, #851b15); box-shadow: 0 0 10px rgba(229,83,75,0.7); }
+    .shell.revealed.blank::after { background: linear-gradient(180deg, #5aa9e6, #1d4d82); box-shadow: 0 0 10px rgba(90,169,230,0.7); }
+
+    .chamber-counts {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding-left: 12px;
+        border-left: 1px solid var(--border);
+    }
+    .cnt { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+    .cnt .n { font-size: 1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    .cnt .l { font-size: 0.56rem; letter-spacing: 1.5px; color: var(--text-dim); text-transform: uppercase; }
+    .cnt.live .n { color: var(--red-hi); }
+    .cnt.blank .n { color: var(--blue); }
+
+    .odds-pill {
+        display: flex;
+        align-items: center;
+        font-size: 0.68rem;
+        font-weight: 700;
+        letter-spacing: 1px;
+        color: var(--gold-hi);
+        background: rgba(224,177,85,0.1);
+        border: 1px solid rgba(224,177,85,0.28);
+        padding: 4px 10px;
+        border-radius: 999px;
+    }
+
+    /* ==================== BOTTOM DECK ==================== */
+    .deck-grid {
+        display: grid;
+        grid-template-columns: 1.15fr 1fr 0.85fr;
+        gap: 12px;
+        align-items: stretch;
+    }
+
+    .panel {
+        background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .panel-head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.64rem;
+        font-weight: 800;
+        letter-spacing: 2.5px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+    }
+    .panel-badge {
+        color: var(--gold);
+        background: rgba(224,177,85,0.1);
+        border: 1px solid rgba(224,177,85,0.25);
+        padding: 2px 8px;
+        border-radius: 999px;
+        font-size: 0.65rem;
+    }
+
+    .items-grid {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 7px;
+        flex: 1;
+    }
+    .item-card {
+        background: linear-gradient(180deg, #272236, #15121d);
+        border: 1px solid #423659;
+        border-radius: 10px;
+        padding: 7px 4px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2px;
+        cursor: pointer;
+        position: relative;
+        transition: all 0.16s;
+        color: var(--text);
+        font-family: inherit;
+        min-height: 60px;
+    }
+    .item-card:hover:not(:disabled) {
+        transform: translateY(-2px);
+        border-color: var(--purple);
+        box-shadow: 0 6px 18px rgba(176,124,214,0.28);
+        background: linear-gradient(180deg, #352c4a, #1d172c);
+    }
+    .item-card:disabled { opacity: 0.35; cursor: not-allowed; filter: grayscale(0.5); }
+    .item-card .key {
+        position: absolute;
+        top: 3px; right: 5px;
+        font-size: 0.55rem;
+        font-weight: 800;
+        color: var(--text-dim);
+    }
+    .item-card .icon { font-size: 1.35rem; line-height: 1; }
+    .item-card .short {
+        font-size: 0.54rem;
+        font-weight: 700;
+        color: var(--text-dim);
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+    .items-empty {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+        color: var(--text-dim);
+        font-size: 0.72rem;
+        letter-spacing: 2px;
+        min-height: 62px;
+    }
+
+    /* Action Controls */
+    .turn-banner {
+        text-align: center;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 3px;
+        padding: 7px;
+        border-radius: 8px;
+        border: 1px solid var(--border);
+        background: var(--bg-1);
+        color: var(--text-dim);
+    }
+    .turn-banner.you {
+        color: var(--green-hi);
+        border-color: rgba(86,201,138,0.45);
+        background: rgba(86,201,138,0.08);
+    }
+    .turn-banner.dealer {
+        color: var(--red-hi);
+        border-color: rgba(229,83,75,0.45);
+        background: rgba(229,83,75,0.08);
+    }
+
+    .shoot-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9px;
+        flex: 1;
+    }
+    .btn {
+        font-family: inherit;
+        font-weight: 800;
+        font-size: 0.84rem;
+        letter-spacing: 1.3px;
+        text-transform: uppercase;
+        border: none;
+        border-radius: 12px;
+        padding: 13px 12px;
+        cursor: pointer;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        transition: all 0.14s;
+    }
+    .btn small { font-size: 0.58rem; opacity: 0.75; letter-spacing: 1px; font-weight: 600; }
+    .btn:hover:not(:disabled) { transform: translateY(-2px); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn:disabled { opacity: 0.32; cursor: not-allowed; filter: saturate(0.35); }
+
+    .btn-self {
+        background: linear-gradient(180deg, #b83d35, #691d18);
+        box-shadow: 0 5px 0 #42100d, 0 10px 22px rgba(229,83,75,0.28);
+    }
+    .btn-opp {
+        background: linear-gradient(180deg, #3da46c, #1c653e);
+        box-shadow: 0 5px 0 #0e3821, 0 10px 22px rgba(86,201,138,0.28);
+    }
+
+    .sub-actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .btn-sub {
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 700;
+        letter-spacing: 1.2px;
+        padding: 9px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--bg-3);
+        color: var(--text-dim);
+        cursor: pointer;
+        transition: all 0.16s;
+    }
+    .btn-sub:hover { color: var(--text); border-color: var(--border-hi); }
+
+    /* Combat Log */
+    .log-list {
+        flex: 1;
+        max-height: 126px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+        padding-right: 4px;
+        scrollbar-width: thin;
+        scrollbar-color: var(--border-hi) transparent;
+    }
+    .log-entry {
+        font-size: 0.72rem;
+        line-height: 1.35;
+        padding: 4px 8px;
+        border-radius: 6px;
+        background: rgba(255,255,255,0.025);
+        color: var(--text-dim);
+        border-left: 2px solid transparent;
+    }
+    .log-entry.good { color: var(--green-hi); border-left-color: var(--green); }
+    .log-entry.bad  { color: var(--red-hi); border-left-color: var(--red); }
+    .log-entry.gold { color: var(--gold-hi); border-left-color: var(--gold); }
+
+    /* ==================== FLASH & SHAKE ==================== */
+    @keyframes shake {
+        0%, 100% { transform: translate(0, 0); }
+        15% { transform: translate(-7px, 4px); }
+        30% { transform: translate(6px, -5px); }
+        45% { transform: translate(-5px, -2px); }
+        60% { transform: translate(4px, 4px); }
+        75% { transform: translate(-2px, 2px); }
+    }
+    .shake { animation: shake 0.48s ease-out; }
+
+    .flash {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 98;
+        opacity: 0;
+    }
+    .flash.fire {
+        background: radial-gradient(circle, rgba(255,235,180,0.85), rgba(255,140,40,0.4) 45%, transparent 72%);
+        animation: flashOut 0.38s ease-out;
+    }
+    .flash.click {
+        background: radial-gradient(circle, rgba(90,169,230,0.35), transparent 60%);
+        animation: flashOut 0.25s ease-out;
+    }
+    .flash.damage {
+        background: radial-gradient(circle, rgba(229,40,40,0.55), transparent 70%);
+        animation: flashOut 0.35s ease-out;
+    }
+    @keyframes flashOut {
+        0% { opacity: 1; }
+        100% { opacity: 0; }
+    }
+
+    /* ==================== OVERLAYS (LOBBY, ADRENALINE, END, RULES) ==================== */
+    .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(5, 6, 10, 0.86);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        z-index: 200;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.3s;
+        padding: 16px;
+    }
+    .overlay.show { opacity: 1; pointer-events: auto; }
+
+    .modal-box {
+        background: linear-gradient(180deg, #181b26, #10121a);
+        border: 1px solid var(--border-hi);
+        border-radius: 22px;
+        padding: 28px 32px;
+        max-width: 560px;
+        width: 100%;
+        box-shadow: 0 32px 90px rgba(0,0,0,0.85);
+        max-height: 92vh;
+        overflow-y: auto;
+    }
+
+    .lobby-title {
+        font-family: 'Georgia', serif;
+        font-size: 2rem;
+        letter-spacing: 5px;
+        text-align: center;
+        background: linear-gradient(180deg, var(--gold-hi), var(--gold));
+        -webkit-background-clip: text;
+        background-clip: text;
+        -webkit-text-fill-color: transparent;
+    }
+    .lobby-sub {
+        text-align: center;
+        font-size: 0.72rem;
+        letter-spacing: 3px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        margin: 4px 0 20px;
+    }
+
+    .lobby-stats-bar {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-bottom: 18px;
+    }
+    .lstat {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 14px;
+        text-align: center;
+    }
+    .lstat .k { font-size: 0.62rem; letter-spacing: 2px; color: var(--text-dim); text-transform: uppercase; }
+    .lstat .v { font-size: 1.05rem; font-weight: 800; color: var(--gold-hi); margin-top: 2px; }
+
+    .lobby-section-label {
+        font-size: 0.66rem;
+        font-weight: 800;
+        letter-spacing: 2.2px;
+        color: var(--text-dim);
+        text-transform: uppercase;
+        margin: 14px 0 8px;
+    }
+
+    .choice-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .choice-btn {
+        font-family: inherit;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 11px 12px;
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+        transition: all 0.16s;
+    }
+    .choice-btn strong { display: block; font-size: 0.84rem; margin-bottom: 2px; }
+    .choice-btn small { font-size: 0.7rem; color: var(--text-dim); }
+    .choice-btn:hover { border-color: var(--border-hi); }
+    .choice-btn.selected {
+        border-color: var(--gold);
+        background: rgba(224,177,85,0.12);
+        box-shadow: 0 0 0 1px rgba(224,177,85,0.35);
+    }
+
+    .skin-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+    .skin-card {
+        font-family: inherit;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: var(--text);
+        cursor: pointer;
+        text-align: left;
+        transition: all 0.16s;
+    }
+    .skin-card.selected {
+        border-color: var(--gold);
+        background: rgba(224,177,85,0.12);
+    }
+    .skin-dot { width: 14px; height: 14px; border-radius: 50%; flex-shrink: 0; }
+    .skin-info strong { display: block; font-size: 0.82rem; }
+    .skin-info small { font-size: 0.68rem; color: var(--text-dim); }
+
+    .modal-actions {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 22px;
+        flex-wrap: wrap;
+    }
+    .cta-btn {
+        font-family: inherit;
+        font-size: 0.86rem;
+        font-weight: 800;
+        letter-spacing: 2px;
+        text-transform: uppercase;
+        padding: 13px 26px;
+        border-radius: 12px;
+        cursor: pointer;
+        transition: all 0.18s;
+        border: 1px solid var(--border-hi);
+        background: var(--bg-3);
+        color: var(--text);
+    }
+    .cta-btn.primary {
+        border-color: var(--gold);
+        background: linear-gradient(180deg, rgba(224,177,85,0.28), rgba(224,177,85,0.1));
+        color: var(--gold-hi);
+    }
+    .cta-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.5); }
+
+    /* Adrenaline Modal */
+    .adrenaline-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 10px;
+        margin-top: 14px;
+    }
+    .adrenaline-choice {
+        font-family: inherit;
+        background: var(--bg-2);
+        border: 1px solid var(--border-hi);
+        border-radius: 12px;
+        padding: 12px;
+        color: var(--text);
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 4px;
+        transition: all 0.16s;
+    }
+    .adrenaline-choice:hover {
+        border-color: var(--green);
+        background: rgba(86,201,138,0.12);
+        transform: translateY(-2px);
+    }
+    .adrenaline-choice .a-icon { font-size: 1.8rem; }
+    .adrenaline-choice .a-name { font-size: 0.8rem; font-weight: 800; color: var(--gold-hi); }
+    .adrenaline-choice .a-desc { font-size: 0.68rem; color: var(--text-dim); }
+
+    /* End Overlay */
+    .end-box { text-align: center; max-width: 460px; }
+    .overlay-icon { font-size: 3.6rem; margin-bottom: 10px; }
+    .overlay-title { font-family: 'Georgia', serif; font-size: 1.8rem; letter-spacing: 4px; margin-bottom: 10px; }
+    .overlay-title.win  { color: var(--green-hi); }
+    .overlay-title.lose { color: var(--red-hi); }
+    .overlay-text { font-size: 0.92rem; color: var(--text-dim); line-height: 1.55; }
+
+    /* Rules */
+    .rules-box { max-width: 720px; }
+    .rules-items {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+        gap: 8px;
+        margin-top: 8px;
+    }
+    .rule-card {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        line-height: 1.45;
+    }
+    .rule-card strong { color: var(--gold-hi); }
+    .rule-card span { color: var(--text-dim); font-size: 0.74rem; display: block; margin-top: 2px; }
+
+    .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); }
+
+    /* Online UI Styles */
+    .online-only { display: none; }
+    .lobby-mode-online .bot-only { display: none; }
+    .lobby-mode-online .online-only { display: block; }
+
+    .text-input {
+        width: 100%;
+        font-family: inherit;
+        font-size: 0.9rem;
+        font-weight: 600;
+        padding: 10px 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border-hi);
+        background: var(--bg-0);
+        color: var(--text);
+        outline: none;
+        transition: border-color 0.16s;
+    }
+    .text-input:focus { border-color: var(--gold); }
+    .code-input {
+        text-transform: uppercase;
+        letter-spacing: 3px;
+        font-weight: 800;
+        text-align: center;
+    }
+    .join-row {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px;
+        align-items: center;
+    }
+    .rooms-list {
+        max-height: 130px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 6px;
+    }
+    .room-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 10px;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 8px 12px;
+        font-size: 0.8rem;
+    }
+    .room-row strong { color: var(--gold-hi); }
+    .room-row small { color: var(--text-dim); margin-left: 6px; }
+    .room-join-mini {
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+        padding: 6px 12px;
+        border-radius: 8px;
+        border: 1px solid var(--green);
+        background: rgba(86,201,138,0.16);
+        color: var(--green-hi);
+        cursor: pointer;
+    }
+    .room-join-mini:hover { background: rgba(86,201,138,0.3); }
+    .rooms-empty {
+        font-size: 0.76rem;
+        color: var(--text-dim);
+        text-align: center;
+        padding: 12px;
+        border: 1px dashed var(--border);
+        border-radius: 10px;
+    }
+    .wait-code-box {
+        font-family: 'Georgia', serif;
+        font-size: 2.3rem;
+        font-weight: 900;
+        letter-spacing: 8px;
+        color: var(--gold-hi);
+        background: rgba(224,177,85,0.1);
+        border: 1px solid rgba(224,177,85,0.4);
+        border-radius: 14px;
+        padding: 14px 20px;
+        margin: 14px 0;
+        text-shadow: 0 0 20px rgba(224,177,85,0.45);
+    }
+    .taunt-bar {
+        display: none;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 7px 12px;
+    }
+    .taunt-bar.show { display: flex; }
+    .taunt-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+    .taunt-btn {
+        font-family: inherit;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 5px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-hi);
+        background: var(--bg-3);
+        color: var(--text);
+        cursor: pointer;
+        transition: all 0.15s;
+    }
+    .taunt-btn:hover { border-color: var(--gold); color: var(--gold-hi); }
+    .room-pill-tag {
+        font-size: 0.7rem;
+        font-weight: 800;
+        letter-spacing: 1.5px;
+        color: var(--gold-hi);
+    }
+    .fb-status-note {
+        font-size: 0.7rem;
+        color: var(--text-dim);
+        text-align: center;
+        margin-top: 8px;
+    }
+
+    @media (max-width: 900px) {
+        .deck-grid { grid-template-columns: 1fr; }
+        .stage-wrap { height: 320px; }
+        .hud-fighter { min-width: 170px; padding: 8px 10px; }
+    }
+    @media (max-width: 560px) {
+        .choice-row, .skin-grid { grid-template-columns: 1fr; }
+        .hud-fighter { min-width: 145px; }
+        .dealer-speech { max-width: 90%; font-size: 0.75rem; }
+    }
+</style>
+</head>
+<body>
+
+<div class="flash" id="flash"></div>
+
+<div class="game-shell">
+    <!-- HEADER -->
+    <header class="topbar">
+        <div class="brand">
+            <h1>BUCKSHOT</h1>
+            <span class="tag-3d">3D ROBLOX EDITION</span>
+        </div>
+        <div class="topbar-stats">
+            <div class="pill">
+                <span class="lbl">RUNDE</span>
+                <span class="val"><span id="statRound">1</span> / <span id="statMaxRound">3</span></span>
+            </div>
+            <div class="pill cash">
+                <span class="lbl">PREISGELD</span>
+                <span class="val" id="statCash">$0</span>
+            </div>
+            <span class="pill-badge" id="statDiffBadge">NORMAL</span>
+            <button class="icon-btn active" id="btnOddsToggle" title="Live-Wahrscheinlichkeit ein/aus">%</button>
+            <button class="icon-btn" id="btnMute" title="Ton stummschalten (M)">🔊</button>
+            <button class="icon-btn" id="btnHelp" title="Regeln (?)">?</button>
+        </div>
+    </header>
+
+    <!-- 3D ARENA -->
+    <div class="stage-wrap">
+        <div id="sceneContainer"></div>
+
+        <div class="dealer-speech" id="dealerSpeech"></div>
+        <div class="toast" id="toast"></div>
+
+        <div class="load-banner" id="loadBanner">
+            <div class="load-banner-sub">KAMMER WIRD GELADEN</div>
+            <div class="load-banner-title" id="loadBannerTitle">3 SCHARF • 2 BLANK</div>
+            <div class="load-banner-shells" id="loadBannerShells"></div>
+        </div>
+
+        <!-- Dealer HUD -->
+        <div class="hud-fighter hud-dealer">
+            <div class="hud-head">
+                <span class="hud-name" id="dealerNameLabel">DEALER</span>
+                <span class="hud-hp-num"><span id="dealerHp">4</span><span class="max">/<span id="dealerMaxHp">4</span></span></span>
+            </div>
+            <div class="hp-bar" id="dealerHpBar"></div>
+            <div class="effects" id="dealerEffects"></div>
+            <div class="dealer-items-row">
+                <span>Items:</span>
+                <div id="dealerItemsPreview" style="display:flex;gap:4px;flex-wrap:wrap;"></div>
+            </div>
+        </div>
+
+        <!-- Player HUD -->
+        <div class="hud-fighter hud-you">
+            <div class="hud-head">
+                <span class="hud-name">DU (SPIELER)</span>
+                <span class="hud-hp-num"><span id="youHp">4</span><span class="max">/<span id="youMaxHp">4</span></span></span>
+            </div>
+            <div class="hp-bar" id="youHpBar"></div>
+            <div class="effects" id="youEffects"></div>
+        </div>
+    </div>
+
+    <!-- CHAMBER TRACKER -->
+    <div class="chamber-bar">
+        <span class="chamber-title">MAGAZIN</span>
+        <div class="shells-track" id="shellsTrack"></div>
+        <div class="odds-pill" id="oddsBar">
+            <span id="oddsText">SCHARF-CHANCE: 50%</span>
+        </div>
+        <div class="chamber-counts">
+            <div class="cnt"><span class="n" id="statTotal">0</span><span class="l">Gesamt</span></div>
+            <div class="cnt live"><span class="n" id="statLive">0</span><span class="l">Scharf</span></div>
+            <div class="cnt blank"><span class="n" id="statBlank">0</span><span class="l">Blank</span></div>
+        </div>
+    </div>
+
+    <!-- ONLINE TAUNT BAR -->
+    <div class="taunt-bar" id="onlineTauntBar">
+        <span class="room-pill-tag" id="onlineRoomBadge">RAUM: —</span>
+        <div class="taunt-btns">
+            <button type="button" class="taunt-btn" data-taunt="„Viel Glück!“">👋 Viel Glück</button>
+            <button type="button" class="taunt-btn" data-taunt="„Klick… knapp!“">😈 Klick…</button>
+            <button type="button" class="taunt-btn" data-taunt="„Starker Zug!“">👏 Stark</button>
+            <button type="button" class="taunt-btn" data-taunt="„Schwitzt du schon?“">😰 Schwitzt du?</button>
+            <button type="button" class="taunt-btn" data-taunt="„Rauchpause 🚬“">🚬 Pause</button>
+        </div>
+    </div>
+
+    <!-- BOTTOM DECK -->
+    <div class="deck-grid">
+        <!-- Inventory -->
+        <div class="panel">
+            <div class="panel-head">
+                <span>DEINE ITEMS (TASTEN 1–8)</span>
+                <span class="panel-badge" id="invCount">0/8</span>
+            </div>
+            <div class="items-grid" id="itemsGrid"></div>
+        </div>
+
+        <!-- Shoot Controls -->
+        <div class="panel">
+            <div class="turn-banner you" id="turnBanner">DEIN ZUG</div>
+            <div class="shoot-row">
+                <button class="btn btn-self" id="btnSelf">
+                    <span>💥 AUF DICH</span>
+                    <small>TASTE [S] / [Q]</small>
+                </button>
+                <button class="btn btn-opp" id="btnOpp">
+                    <span>🎯 AUF DEALER</span>
+                    <small>TASTE [D] / [E]</small>
+                </button>
+            </div>
+            <div class="sub-actions">
+                <button class="btn-sub" id="btnLobbyOpen">⚙ MENÜ / SKINS</button>
+                <button class="btn-sub" id="btnReset">↻ NEUSTART</button>
+            </div>
+        </div>
+
+        <!-- Combat Log -->
+        <div class="panel">
+            <div class="panel-head">
+                <span>KAMPF-PROTOKOLL</span>
+            </div>
+            <div class="log-list" id="logList"></div>
+        </div>
+    </div>
+</div>
+
+<!-- LOBBY OVERLAY -->
+<div class="overlay show" id="lobbyOverlay">
+    <div class="modal-box" id="lobbyBox">
+        <h2 class="lobby-title">BUCKSHOT ROULETTE</h2>
+        <div class="lobby-sub">3D Roblox Edition — Bot oder Online</div>
+
+        <div class="lobby-stats-bar">
+            <div class="lstat">
+                <div class="k">Rekord-Preisgeld</div>
+                <div class="v" id="statBestCash">$0</div>
+            </div>
+            <div class="lstat">
+                <div class="k">Bilanz</div>
+                <div class="v" id="statWinsLosses">0 S / 0 N</div>
+            </div>
+        </div>
+
+        <div class="lobby-section-label">Gegner wählen</div>
+        <div class="choice-row">
+            <button type="button" class="choice-btn selected" data-playmode="bot">
+                <strong>🤖 Gegen Bot spielen</strong>
+                <small>Solo gegen den 3D-Roblox-Dealer</small>
+            </button>
+            <button type="button" class="choice-btn" data-playmode="online">
+                <strong>🌐 Online spielen (1v1)</strong>
+                <small>Echtzeit-Duell per Raum-Code oder Liste</small>
+            </button>
+        </div>
+
+        <!-- BOT OPTIONS -->
+        <div class="bot-only">
+            <div class="lobby-section-label">Spielmodus</div>
+            <div class="choice-row">
+                <button type="button" class="choice-btn selected" data-mode="standard">
+                    <strong>🏆 Standard (3 Runden)</strong>
+                    <small>Steigende HP & Jackpot + Double-Chance</small>
+                </button>
+                <button type="button" class="choice-btn" data-mode="double">
+                    <strong>💰 Double or Nothing</strong>
+                    <small>Endlos-Runden mit verdoppeltem Einsatz</small>
+                </button>
+            </div>
+
+            <div class="lobby-section-label">Dealer-Intelligenz</div>
+            <div class="choice-row">
+                <button type="button" class="choice-btn selected" data-diff="normal">
+                    <strong>🎲 Normal</strong>
+                    <small>Taktischer Gegner mit fairen Risiken</small>
+                </button>
+                <button type="button" class="choice-btn" data-diff="ruthless">
+                    <strong>💀 Erbarmungslos</strong>
+                    <small>Zählt exakt mit & nutzt Kombos perfekt</small>
+                </button>
+            </div>
+        </div>
+
+        <!-- ONLINE OPTIONS -->
+        <div class="online-only">
+            <div class="lobby-section-label">Dein Spielername</div>
+            <input type="text" class="text-input" id="onlineNameInput" maxlength="16" placeholder="Dein Name..." />
+
+            <div class="lobby-section-label">Raum beitreten (Code)</div>
+            <div class="join-row">
+                <input type="text" class="text-input code-input" id="joinCodeInput" maxlength="6" placeholder="CODE (Z.B. K7M9P)" />
+                <button type="button" class="cta-btn primary" id="btnJoinRoom">BEITRETEN</button>
+            </div>
+
+            <div class="lobby-section-label">Offene Räume</div>
+            <div class="rooms-list" id="publicRoomsList">
+                <div class="rooms-empty">Suche nach offenen Räumen…</div>
+            </div>
+            <div class="fb-status-note" id="fbStatusNote"></div>
+        </div>
+
+        <div class="lobby-section-label" id="skinSectionLabel">Roblox-Gegner-Look</div>
+        <div class="skin-grid" id="skinGrid"></div>
+
+        <div class="modal-actions">
+            <button type="button" class="cta-btn" id="lobbyRulesBtn">📖 Regeln</button>
+            <button type="button" class="cta-btn primary bot-only" id="lobbyStartBtn">▶ AM TISCH PLATZ NEHMEN</button>
+            <button type="button" class="cta-btn primary online-only" id="btnCreatePublicRoom">🌐 ÖFFENTLICHER RAUM</button>
+            <button type="button" class="cta-btn online-only" id="btnCreatePrivateRoom">🔒 PRIVATER RAUM</button>
+        </div>
+    </div>
+</div>
+
+<!-- WAITING ROOM OVERLAY -->
+<div class="overlay" id="waitingOverlay">
+    <div class="modal-box end-box">
+        <div class="overlay-title" style="color:var(--gold-hi);">WARTERAUM</div>
+        <div class="overlay-text" id="waitStatusText">Teile diesen Code mit einem Freund, um das 1v1-Duell zu starten:</div>
+        <div class="wait-code-box" id="waitCodeDisplay">-----</div>
+        <div class="overlay-text" id="waitPlayersText" style="margin-bottom:14px;">Warte auf Gegner…</div>
+        <div class="modal-actions">
+            <button type="button" class="cta-btn primary" id="btnCopyRoomCode">📋 CODE KOPIEREN</button>
+            <button type="button" class="cta-btn" id="btnCancelWait">ABBRECHEN</button>
+        </div>
+    </div>
+</div>
+
+<!-- ADRENALINE STEAL OVERLAY -->
+<div class="overlay" id="adrenalineOverlay">
+    <div class="modal-box end-box">
+        <div class="overlay-title win" style="color:var(--green-hi);">💉 ADRENALIN</div>
+        <div class="overlay-text">Wähle ein Item vom Dealer, um es zu stehlen und sofort zu benutzen:</div>
+        <div class="adrenaline-grid" id="adrenalineGrid"></div>
+        <div class="modal-actions">
+            <button type="button" class="cta-btn" id="adrenalineCancelBtn">Abbrechen</button>
+        </div>
+    </div>
+</div>
+
+<!-- ROUND / GAME OVER OVERLAY -->
+<div class="overlay" id="overlay">
+    <div class="modal-box end-box">
+        <div class="overlay-icon" id="overlayIcon">🏆</div>
+        <div class="overlay-title" id="overlayTitle">Titel</div>
+        <div class="overlay-text" id="overlayText">Text</div>
+        <div class="modal-actions">
+            <button type="button" class="cta-btn" id="overlayBtnAlt" style="display:none;">MENÜ</button>
+            <button type="button" class="cta-btn primary" id="overlayBtn">WEITER</button>
+        </div>
+    </div>
+</div>
+
+<!-- RULES OVERLAY -->
+<div class="overlay" id="rulesOverlay">
+    <div class="modal-box rules-box">
+        <h2 class="lobby-title" style="font-size:1.5rem;">SPIELREGELN</h2>
+        <div class="lobby-sub">Alles was du wissen musst</div>
+
+        <div class="rule-card" style="margin-bottom:8px;">
+            <strong>🎯 Grundprinzip</strong>
+            <span>Die Schrotflinte wird mit einer bekannten Anzahl scharfer (Live) und leerer (Blank) Patronen in zufälliger Reihenfolge geladen. Schießt du mit einer <b>Platzpatrone auf dich selbst</b>, behältst du den Zug!</span>
+        </div>
+
+        <div class="lobby-section-label">Alle 9 Items (auch direkt auf dem 3D-Tisch anklickbar)</div>
+        <div class="rules-items">
+            <div class="rule-card"><strong>🚬 Zigarette</strong><span>Heilt +1 HP (bis Max-HP).</span></div>
+            <div class="rule-card"><strong>🔍 Lupe</strong><span>Zeigt geheim die nächste Patrone.</span></div>
+            <div class="rule-card"><strong>🍺 Bier</strong><span>Wirft die nächste Patrone ungeschossen aus.</span></div>
+            <div class="rule-card"><strong>🪚 Handsäge</strong><span>Sägt den Lauf ab: nächster Schuss 2× Schaden!</span></div>
+            <div class="rule-card"><strong>⛓️ Handschellen</strong><span>Gegner setzt seinen nächsten Zug aus.</span></div>
+            <div class="rule-card"><strong>🔄 Inverter</strong><span>Dreht aktuelle Patrone um (Live ↔ Blank).</span></div>
+            <div class="rule-card"><strong>📱 Burner-Handy</strong><span>Verrät Position & Art einer künftigen Patrone.</span></div>
+            <div class="rule-card"><strong>💉 Adrenalin</strong><span>Stiehlt 1 Dealer-Item & nutzt es sofort.</span></div>
+            <div class="rule-card"><strong>💊 Alte Medizin</strong><span>50% Chance auf +2 HP, 50% Chance auf -1 HP.</span></div>
+        </div>
+
+        <div class="lobby-section-label">Steuerung</div>
+        <div class="rule-card">
+            <strong>Tastatur & Maus</strong>
+            <span><b>S / Q</b> = Auf dich schießen • <b>D / E</b> = Auf Dealer schießen • <b>1–8</b> = Items benutzen • <b>M</b> = Ton an/aus • <b>?</b> = Regeln</span>
+        </div>
+
+        <div class="modal-actions">
+            <button type="button" class="cta-btn" id="rulesCloseBtn">Schließen</button>
+            <button type="button" class="cta-btn primary" id="rulesStartBtn">Spielen</button>
+        </div>
+    </div>
+</div>
+
+<div class="sr-only" id="srLog" aria-live="polite"></div>
+
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAnalytics } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-analytics.js";
+  import {
+    getDatabase, ref, set, get, update, remove, onValue, onDisconnect
+  } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-database.js";
+
+  const firebaseConfig = {
+    apiKey: "AIzaSyDQA4aAtKC-c0VJw1NC-Gau37zAb0h0LJY",
+    authDomain: "data-df966.firebaseapp.com",
+    databaseURL: "https://data-df966-default-rtdb.europe-west1.firebasedatabase.app",
+    projectId: "data-df966",
+    storageBucket: "data-df966.firebasestorage.app",
+    messagingSenderId: "225279017977",
+    appId: "1:225279017977:web:76dc215827540839763328",
+    measurementId: "G-NPT4JHJ6NS"
+  };
+
+  try {
+    const app = initializeApp(firebaseConfig);
+    try { getAnalytics(app); } catch {}
+    const db = getDatabase(app);
+    window.FirebaseRTDB = { db, ref, set, get, update, remove, onValue, onDisconnect };
+    window.dispatchEvent(new Event('firebase-ready'));
+  } catch (err) {
+    console.warn('Firebase init failed:', err);
+    window.dispatchEvent(new CustomEvent('firebase-error', { detail: err?.message || 'Init-Fehler' }));
+  }
+</script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="audio.js"></script>
+<script src="scene3d.js"></script>
+<script src="online.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
